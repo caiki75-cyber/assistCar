@@ -222,6 +222,7 @@ export type UserWhereInput = {
   historico?: Prisma.HistoricoListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   pushTokens?: Prisma.PushTokenListRelationFilter
+  vehicles?: Prisma.VehicleListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type UserOrderByWithRelationInput = {
   historico?: Prisma.HistoricoOrderByRelationAggregateInput
   company?: Prisma.CompanyOrderByWithRelationInput
   pushTokens?: Prisma.PushTokenOrderByRelationAggregateInput
+  vehicles?: Prisma.VehicleOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +261,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   historico?: Prisma.HistoricoListRelationFilter
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   pushTokens?: Prisma.PushTokenListRelationFilter
+  vehicles?: Prisma.VehicleListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -308,6 +311,7 @@ export type UserCreateInput = {
   historico?: Prisma.HistoricoCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -325,6 +329,7 @@ export type UserUncheckedCreateInput = {
   historico?: Prisma.HistoricoUncheckedCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -342,6 +347,7 @@ export type UserUpdateInput = {
   historico?: Prisma.HistoricoUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -359,6 +365,7 @@ export type UserUncheckedUpdateInput = {
   historico?: Prisma.HistoricoUncheckedUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -521,6 +528,20 @@ export type UserUpdateOneRequiredWithoutPushTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPushTokensInput, Prisma.UserUpdateWithoutPushTokensInput>, Prisma.UserUncheckedUpdateWithoutPushTokensInput>
 }
 
+export type UserCreateNestedOneWithoutVehiclesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVehiclesInput, Prisma.UserUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVehiclesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutVehiclesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVehiclesInput, Prisma.UserUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVehiclesInput
+  upsert?: Prisma.UserUpsertWithoutVehiclesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVehiclesInput, Prisma.UserUpdateWithoutVehiclesInput>, Prisma.UserUncheckedUpdateWithoutVehiclesInput>
+}
+
 export type UserCreateWithoutCompanyInput = {
   id?: string
   name: string
@@ -535,6 +556,7 @@ export type UserCreateWithoutCompanyInput = {
   worker?: Prisma.WorkerCreateNestedOneWithoutUserInput
   historico?: Prisma.HistoricoCreateNestedManyWithoutUserInput
   pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompanyInput = {
@@ -551,6 +573,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   worker?: Prisma.WorkerUncheckedCreateNestedOneWithoutUserInput
   historico?: Prisma.HistoricoUncheckedCreateNestedManyWithoutUserInput
   pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompanyInput = {
@@ -583,6 +606,7 @@ export type UserUpdateWithoutCompanyInput = {
   worker?: Prisma.WorkerUpdateOneWithoutUserNestedInput
   historico?: Prisma.HistoricoUpdateManyWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -599,6 +623,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   worker?: Prisma.WorkerUncheckedUpdateOneWithoutUserNestedInput
   historico?: Prisma.HistoricoUncheckedUpdateManyWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHistoricoInput = {
@@ -615,6 +640,7 @@ export type UserCreateWithoutHistoricoInput = {
   worker?: Prisma.WorkerCreateNestedOneWithoutUserInput
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHistoricoInput = {
@@ -631,6 +657,7 @@ export type UserUncheckedCreateWithoutHistoricoInput = {
   worker?: Prisma.WorkerUncheckedCreateNestedOneWithoutUserInput
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHistoricoInput = {
@@ -663,6 +690,7 @@ export type UserUpdateWithoutHistoricoInput = {
   worker?: Prisma.WorkerUpdateOneWithoutUserNestedInput
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHistoricoInput = {
@@ -679,6 +707,7 @@ export type UserUncheckedUpdateWithoutHistoricoInput = {
   worker?: Prisma.WorkerUncheckedUpdateOneWithoutUserNestedInput
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWorkerInput = {
@@ -695,6 +724,7 @@ export type UserCreateWithoutWorkerInput = {
   historico?: Prisma.HistoricoCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWorkerInput = {
@@ -711,6 +741,7 @@ export type UserUncheckedCreateWithoutWorkerInput = {
   historico?: Prisma.HistoricoUncheckedCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWorkerInput = {
@@ -743,6 +774,7 @@ export type UserUpdateWithoutWorkerInput = {
   historico?: Prisma.HistoricoUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkerInput = {
@@ -759,6 +791,7 @@ export type UserUncheckedUpdateWithoutWorkerInput = {
   historico?: Prisma.HistoricoUncheckedUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPushTokensInput = {
@@ -775,6 +808,7 @@ export type UserCreateWithoutPushTokensInput = {
   worker?: Prisma.WorkerCreateNestedOneWithoutUserInput
   historico?: Prisma.HistoricoCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPushTokensInput = {
@@ -791,6 +825,7 @@ export type UserUncheckedCreateWithoutPushTokensInput = {
   worker?: Prisma.WorkerUncheckedCreateNestedOneWithoutUserInput
   historico?: Prisma.HistoricoUncheckedCreateNestedManyWithoutUserInput
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPushTokensInput = {
@@ -823,6 +858,7 @@ export type UserUpdateWithoutPushTokensInput = {
   worker?: Prisma.WorkerUpdateOneWithoutUserNestedInput
   historico?: Prisma.HistoricoUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushTokensInput = {
@@ -839,6 +875,91 @@ export type UserUncheckedUpdateWithoutPushTokensInput = {
   worker?: Prisma.WorkerUncheckedUpdateOneWithoutUserNestedInput
   historico?: Prisma.HistoricoUncheckedUpdateManyWithoutUserNestedInput
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutVehiclesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  cadastroVeiculo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  photo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  worker?: Prisma.WorkerCreateNestedOneWithoutUserInput
+  historico?: Prisma.HistoricoCreateNestedManyWithoutUserInput
+  company?: Prisma.CompanyCreateNestedOneWithoutUserInput
+  pushTokens?: Prisma.PushTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutVehiclesInput = {
+  id?: string
+  name: string
+  email: string
+  phone: string
+  passwordHash: string
+  role?: $Enums.Role
+  cadastroVeiculo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  photo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  worker?: Prisma.WorkerUncheckedCreateNestedOneWithoutUserInput
+  historico?: Prisma.HistoricoUncheckedCreateNestedManyWithoutUserInput
+  company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
+  pushTokens?: Prisma.PushTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutVehiclesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutVehiclesInput, Prisma.UserUncheckedCreateWithoutVehiclesInput>
+}
+
+export type UserUpsertWithoutVehiclesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutVehiclesInput, Prisma.UserUncheckedUpdateWithoutVehiclesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutVehiclesInput, Prisma.UserUncheckedCreateWithoutVehiclesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutVehiclesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutVehiclesInput, Prisma.UserUncheckedUpdateWithoutVehiclesInput>
+}
+
+export type UserUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  cadastroVeiculo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  worker?: Prisma.WorkerUpdateOneWithoutUserNestedInput
+  historico?: Prisma.HistoricoUpdateManyWithoutUserNestedInput
+  company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
+  pushTokens?: Prisma.PushTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  cadastroVeiculo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  photo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  worker?: Prisma.WorkerUncheckedUpdateOneWithoutUserNestedInput
+  historico?: Prisma.HistoricoUncheckedUpdateManyWithoutUserNestedInput
+  company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
+  pushTokens?: Prisma.PushTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -849,11 +970,13 @@ export type UserUncheckedUpdateWithoutPushTokensInput = {
 export type UserCountOutputType = {
   historico: number
   pushTokens: number
+  vehicles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   historico?: boolean | UserCountOutputTypeCountHistoricoArgs
   pushTokens?: boolean | UserCountOutputTypeCountPushTokensArgs
+  vehicles?: boolean | UserCountOutputTypeCountVehiclesArgs
 }
 
 /**
@@ -880,6 +1003,13 @@ export type UserCountOutputTypeCountPushTokensArgs<ExtArgs extends runtime.Types
   where?: Prisma.PushTokenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountVehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VehicleWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -896,6 +1026,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   historico?: boolean | Prisma.User$historicoArgs<ExtArgs>
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   pushTokens?: boolean | Prisma.User$pushTokensArgs<ExtArgs>
+  vehicles?: boolean | Prisma.User$vehiclesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -944,6 +1075,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   historico?: boolean | Prisma.User$historicoArgs<ExtArgs>
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   pushTokens?: boolean | Prisma.User$pushTokensArgs<ExtArgs>
+  vehicles?: boolean | Prisma.User$vehiclesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -956,6 +1088,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     historico: Prisma.$HistoricoPayload<ExtArgs>[]
     company: Prisma.$CompanyPayload<ExtArgs> | null
     pushTokens: Prisma.$PushTokenPayload<ExtArgs>[]
+    vehicles: Prisma.$VehiclePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1366,6 +1499,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   historico<T extends Prisma.User$historicoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$historicoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HistoricoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   company<T extends Prisma.User$companyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$companyArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pushTokens<T extends Prisma.User$pushTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  vehicles<T extends Prisma.User$vehiclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$vehiclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1881,6 +2015,30 @@ export type User$pushTokensArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.PushTokenScalarFieldEnum | Prisma.PushTokenScalarFieldEnum[]
+}
+
+/**
+ * User.vehicles
+ */
+export type User$vehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vehicle
+   */
+  select?: Prisma.VehicleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vehicle
+   */
+  omit?: Prisma.VehicleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VehicleInclude<ExtArgs> | null
+  where?: Prisma.VehicleWhereInput
+  orderBy?: Prisma.VehicleOrderByWithRelationInput | Prisma.VehicleOrderByWithRelationInput[]
+  cursor?: Prisma.VehicleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VehicleScalarFieldEnum | Prisma.VehicleScalarFieldEnum[]
 }
 
 /**

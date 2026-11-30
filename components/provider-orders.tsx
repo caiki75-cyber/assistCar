@@ -140,7 +140,7 @@ export default function ProviderOrders({ presence }: { presence: ReturnType<type
             ? <LiveMap user={ativo.posicao} driver={pos} />
             : <div className="empty-state compact-empty"><strong>Cliente sem localização</strong></div>}
           <div className="profile-data">
-            <p><strong>{ativo.servico}</strong><br /><small>{ativo.veiculo}</small></p>
+            <p><strong>{ativo.servico}</strong><br /><small>{ativo.veiculo || 'Sem veículo informado'}</small></p>
             <p><small>Cliente</small><br /><strong>{ativo.cliente}</strong><br /><a href={`tel:${ativo.telefone.replace(/\D/g, '')}`}>{ativo.telefone}</a></p>
             <p><small>Endereço</small><br /><strong>{ativo.endereco}</strong></p>
             <p><small>Distância em linha reta</small><br /><strong>{metros === null ? 'Fique online para o cliente ver sua posição' : `${formatDistance(metros)} · ~${etaMinutes(metros)} min`}</strong></p>
@@ -158,7 +158,7 @@ export default function ProviderOrders({ presence }: { presence: ReturnType<type
             <li key={p.id}>
               <div>
                 <div className="order-history-title"><strong>{p.servico}</strong><b>{formatDistance(p.distancia)}</b></div>
-                <small>{p.veiculo}</small>
+                {p.veiculo && <small>{p.veiculo}</small>}
                 <button className="primary-button" type="button" disabled={enviando} onClick={() => agir(p.id, 'aceitar')}>Aceitar</button>
               </div>
             </li>

@@ -42,7 +42,10 @@ Preços são inteiros em centavos.
 
 | Método | Rota | Corpo | Resposta |
 | --- | --- | --- | --- |
-| POST | `/api/historico` | `{ serviceTypeId, veiculo, endereco, latitude, longitude }` | `{ historico }` |
+| GET | `/api/vehicles` | | `{ data }` |
+| POST | `/api/vehicles` | `{ marca, modelo, ano, placa, cor }`, todos texto | `{ vehicle }` |
+| DELETE | `/api/vehicles/{id}` | | `{ id }` |
+| POST | `/api/historico` | `{ serviceTypeId, vehicleId, endereco, latitude, longitude }`. `vehicleId` só é exigido se o serviço tiver `requiresVehicle: true` | `{ historico }` |
 | GET | `/api/historico` | | `{ data }`, até 50 pedidos |
 | GET | `/api/historico/{id}` | | `{ pedido, provedor }` |
 | PATCH | `/api/historico/{id}` | `{ latitude, longitude }` ou `{ status: "CANCELADO" }` | `{ ok }` |

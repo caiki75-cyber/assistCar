@@ -57,7 +57,8 @@ export const ModelName = {
   Historico: 'Historico',
   Worker: 'Worker',
   ServiceType: 'ServiceType',
-  PushToken: 'PushToken'
+  PushToken: 'PushToken',
+  Vehicle: 'Vehicle'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -159,6 +160,7 @@ export const ServiceTypeScalarFieldEnum = {
   icon: 'icon',
   basePrice: 'basePrice',
   active: 'active',
+  requiresVehicle: 'requiresVehicle',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -176,6 +178,20 @@ export const PushTokenScalarFieldEnum = {
 } as const
 
 export type PushTokenScalarFieldEnum = (typeof PushTokenScalarFieldEnum)[keyof typeof PushTokenScalarFieldEnum]
+
+
+export const VehicleScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  marca: 'marca',
+  modelo: 'modelo',
+  ano: 'ano',
+  placa: 'placa',
+  cor: 'cor',
+  createdAt: 'createdAt'
+} as const
+
+export type VehicleScalarFieldEnum = (typeof VehicleScalarFieldEnum)[keyof typeof VehicleScalarFieldEnum]
 
 
 export const SortOrder = {

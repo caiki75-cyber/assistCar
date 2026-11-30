@@ -3,6 +3,17 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+/** Dados do serviço, necessários para solicitá-lo novamente. */
+export interface RepeatService {
+  id: string
+  name: string
+  description: string
+  icon: string
+  basePrice: number
+  requiresVehicle: boolean
+  active: boolean
+}
+
 interface Order {
   id: string
   servico: string
@@ -12,6 +23,7 @@ interface Order {
   endereco: string
   createdAt: string
   status: 'PENDENTE' | 'ACEITO' | 'CONCLUIDO' | 'CANCELADO'
+  tipo: RepeatService | null
 }
 
 const STATUS = {
@@ -28,11 +40,16 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 /** Lista os pedidos salvos do usuário logado. */
-export default function OrderHistory({ onTrack }: { onTrack: (id: string) => void }) {
+export default function OrderHistory({ onTrack, onRepeat }: {
+  onTrack: (id: string) => void
+  onRepeat: (service: RepeatService, previous: { endereco: string; veiculo: string }) => void
+}) {
   const [pedidos, setPedidos] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
   const [semSessao, setSemSessao] = useState(false)
+  // Pedido com as opções abertas
+  const [selecionado, setSelecionado] = useState<string | null>(null)
 
   useEffect(() => {
     async function carregar() {
@@ -84,20 +101,34 @@ export default function OrderHistory({ onTrack }: { onTrack: (id: string) => voi
 
   return (
     <ul className="order-history">
-      {pedidos.map((p) => (
-        <li key={p.id}>
-          <span className="service-icon">{p.icone}</span>
-          <div>
-            <div className="order-history-title"><strong>{p.servico}</strong><b>{formatPrice(p.preco)}</b></div>
-            <small>{p.veiculo}</small>
-            <small>{p.endereco}</small>
-            <small><time dateTime={p.createdAt}>{formatDate(p.createdAt)}</time> · {STATUS[p.status]}</small>
-            {(p.status === 'PENDENTE' || p.status === 'ACEITO') && (
-              <button className="link-button" type="button" onClick={() => onTrack(p.id)}>Acompanhar no mapa</button>
-            )}
-          </div>
-        </li>
-      ))}
+      {pedidos.map((p) => {
+        const aberto = selecionado === p.id
+        const emAndamento = p.status === 'PENDENTE' || p.status === 'ACEITO'
+        return (
+          <li key={p.id} className="history-item">
+            <button type="button" className="history-header" aria-expanded={aberto} onClick={() => setSelecionado(aberto ? null : p.id)}>
+              <span className="service-icon">{p.icone}</span>
+              <span className="history-info">
+                <span className="order-history-title"><strong>{p.servico}</strong><b>{formatPrice(p.preco)}</b></span>
+                {p.veiculo && <small>{p.veiculo}</small>}
+                <small>{p.endereco}</small>
+                <small><time dateTime={p.createdAt}>{formatDate(p.createdAt)}</time> · {STATUS[p.status]}</small>
+              </span>
+            </button>
+            <div className={`history-panel ${aberto ? 'open' : ''}`} inert={!aberto}>
+              <div>
+                {emAndamento ? (
+                  <button className="primary-button" type="button" onClick={() => onTrack(p.id)}>Acompanhar no mapa</button>
+                ) : p.tipo ? (
+                  <button className="primary-button" type="button" onClick={() => onRepeat(p.tipo!, { endereco: p.endereco, veiculo: p.veiculo })}>Solicitar novamente</button>
+                ) : (
+                  <small>Este serviço não está mais disponível.</small>
+                )}
+              </div>
+            </div>
+          </li>
+        )
+      })}
     </ul>
   )
 }

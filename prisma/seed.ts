@@ -39,6 +39,7 @@ const serviceTypes = [
     description: "Abertura de portas e cópia de chaves",
     icon: "🔑",
     basePrice: 12000,
+    requiresVehicle: false,
   },
   {
     name: "Guincho",
@@ -64,6 +65,7 @@ async function main() {
         description: st.description,
         icon: st.icon,
         basePrice: st.basePrice,
+        requiresVehicle: st.requiresVehicle ?? true,
       },
       create: st,
     });

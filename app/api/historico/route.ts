@@ -28,15 +28,17 @@ export async function GET(): Promise<Response> {
       take: 50,
     });
 
-    // O ícone vem do catálogo de serviços
+    // Ícone e dados do catálogo (para solicitar novamente)
     const tipos = await prisma.serviceType.findMany({
       where: { id: { in: pedidos.map((p) => p.serviceTypeId) } },
-      select: { id: true, icon: true },
     });
-    const icones = new Map(tipos.map((t) => [t.id, t.icon]));
+    const porId = new Map(tipos.map((t) => [t.id, t]));
 
     return successResponse({
-      data: pedidos.map((p) => ({ ...p, icone: icones.get(p.serviceTypeId) ?? "🛠️" })),
+      data: pedidos.map((p) => {
+        const tipo = porId.get(p.serviceTypeId);
+        return { ...p, icone: tipo?.icon ?? "🛠️", tipo: tipo?.active ? tipo : null };
+      }),
     });
   } catch (error) {
     console.error("[GET /api/historico] Erro inesperado:", (error as Error).message);
@@ -53,7 +55,7 @@ export async function POST(request: Request): Promise<Response> {
     const body = await request.json().catch(() => null);
 
     const serviceTypeId = text(body?.serviceTypeId);
-    const veiculo = text(body?.veiculo);
+    const vehicleId = text(body?.vehicleId);
     const endereco = text(body?.endereco);
 
     const posicao = toLatLng(body?.latitude, body?.longitude);
@@ -64,9 +66,6 @@ export async function POST(request: Request): Promise<Response> {
     if (!UUID.test(serviceTypeId)) {
       return errorResponse("VALIDATION_ERROR", "Serviço inválido.", 400);
     }
-    if (!veiculo || veiculo.length > 200) {
-      return errorResponse("VALIDATION_ERROR", "Veículo é obrigatório (máx. 200 caracteres).", 400);
-    }
     if (!endereco || endereco.length > 300) {
       return errorResponse("VALIDATION_ERROR", "Endereço é obrigatório (máx. 300 caracteres).", 400);
     }
@@ -74,6 +73,18 @@ export async function POST(request: Request): Promise<Response> {
     const service = await prisma.serviceType.findUnique({ where: { id: serviceTypeId } });
     if (!service || !service.active) {
       return errorResponse("SERVICE_NOT_FOUND", "Serviço não disponível.", 404);
+    }
+
+    // O veículo precisa ser do usuário; alguns serviços não exigem veículo
+    let veiculo = "";
+    if (service.requiresVehicle) {
+      const vehicle = UUID.test(vehicleId)
+        ? await prisma.vehicle.findFirst({ where: { id: vehicleId, userId: user.id } })
+        : null;
+      if (!vehicle) {
+        return errorResponse("VEHICLE_REQUIRED", "Selecione um veículo cadastrado.", 400);
+      }
+      veiculo = `${vehicle.marca} ${vehicle.modelo} · ${vehicle.placa}`;
     }
 
     const registrar = await prisma.historico.create({

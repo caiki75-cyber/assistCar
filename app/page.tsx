@@ -8,7 +8,8 @@ import OrderHistory from '@/components/order-history'
 import OrderTracking from '@/components/order-tracking'
 import { AvatarUpload, usePhotoUpload } from '@/components/photo-upload'
 import { getPosition } from '@/lib/use-live-position'
-import { isValidPlate, isValidYear, maskPlate, maskYear } from '@/lib/masks'
+import VehicleList from '@/components/vehicle-list'
+import { useVehicles, vehicleLabel } from '@/components/use-vehicles'
 
 type Screen = 'home' | 'profile' | 'history'
 
@@ -18,7 +19,14 @@ interface ServiceType {
   description: string
   icon: string
   basePrice: number
+  requiresVehicle: boolean
   active: boolean
+}
+
+/** Dados de um pedido anterior, para preencher a confirmação. */
+interface Prefill {
+  endereco: string
+  veiculo: string
 }
 
 interface LoggedUser {
@@ -40,8 +48,8 @@ export default function Page() {
   const [pronto, setPronto] = useState(false)
   // true = section Veículos aberta
   const [veiculos, setVeiculos] = useState(false)
-  // Veículos cadastrados (compartilhado entre Veículos e Confirmar pedido)
-  const [frota, setFrota] = useState<Vehicle[]>([])
+  // Preenchimento inicial da confirmação (ex.: "Solicitar novamente")
+  const [prefill, setPrefill] = useState<Prefill | null>(null)
   // Serviço clicado na Home; quando definido, abre a tela de confirmação
   const [servicoSelecionado, setServicoSelecionado] = useState<ServiceType | null>(null)
 
@@ -49,12 +57,15 @@ export default function Page() {
   const [pedidoAberto, setPedidoAberto] = useState<string | null>(null)
 
   // Fecha as telas sobrepostas antes de navegar
-  const fechar = () => { setVeiculos(false); setServicoSelecionado(null); setPedidoAberto(null) }
+  const fechar = () => { setVeiculos(false); setServicoSelecionado(null); setPedidoAberto(null); setPrefill(null) }
   const goHome = () => { fechar(); setScreen('home') }
   const goProfile = () => { fechar(); setScreen('profile') }
   const goVehicles = () => { fechar(); setVeiculos(true) }
   const goHistory = () => { fechar(); setScreen('history') }
   const goTracking = (id: string) => { fechar(); setPedidoAberto(id) }
+  const repetir = (service: ServiceType, anterior: Prefill) => { fechar(); setServicoSelecionado(service); setPrefill(anterior) }
+  // Cadastrar um veículo sem perder o pedido em preenchimento
+  const addVehicle = (endereco: string) => { setPrefill({ endereco, veiculo: '' }); setVeiculos(true) }
 
   // O usuário logado vem do servidor (cookie httpOnly). É consultado ao abrir
   // a página e quando a janela volta ao foco (ex.: logout feito em outra aba).
@@ -99,13 +110,13 @@ export default function Page() {
         {pedidoAberto
           ? <TrackingScreen orderId={pedidoAberto} onHome={goHome} onProfile={goProfile} onVehicles={goVehicles} onHistory={goHistory} />
           : veiculos
-          ? <Vehicles lista={frota} setLista={setFrota} onHistory={goHistory} onHome={goHome} onProfile={goProfile} />
+          ? <Vehicles onBack={servicoSelecionado ? () => setVeiculos(false) : goHome} onHistory={goHistory} onHome={goHome} onProfile={goProfile} />
           : servicoSelecionado
-            ? <ConfirmOrder service={servicoSelecionado} onCreated={goTracking} onHistory={goHistory} frota={frota} onBack={() => setServicoSelecionado(null)} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
+            ? <ConfirmOrder service={servicoSelecionado} onCreated={goTracking} onHistory={goHistory} prefill={prefill} onAddVehicle={addVehicle} onBack={() => { setServicoSelecionado(null); setPrefill(null) }} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
             : screen === 'home'
               ? <Home onHistory={goHistory} onProfile={goProfile} onVehicles={goVehicles} onSelectService={setServicoSelecionado} />
               : screen === 'history'
-                ? <History onTrack={goTracking} onHome={goHome} onProfile={goProfile} onVehicles={goVehicles} />
+                ? <History onRepeat={repetir} onTrack={goTracking} onHome={goHome} onProfile={goProfile} onVehicles={goVehicles} />
                 : <Profile user={user} onPhotoChange={setFoto} onLogout={() => setUser(null)} onHistory={goHistory} onHome={goHome} onVehicles={goVehicles} />}
       </div>
       <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Assistência veicular quando você mais precisa.</p></div>
@@ -221,106 +232,52 @@ function Profile({ user, onPhotoChange, onLogout, onHome, onVehicles, onHistory 
   )
 }
 
-interface Vehicle {
-  marca: string
-  modelo: string
-  ano: string
-  placa: string
-  cor: string
-}
-
-function Vehicles({ lista, setLista, onHome, onProfile, onHistory }: {
-  onHistory: () => void
-  lista: Vehicle[]
-  setLista: React.Dispatch<React.SetStateAction<Vehicle[]>>
+function Vehicles({ onBack, onHome, onProfile, onHistory }: {
+  onBack: () => void
   onHome: () => void
   onProfile: () => void
+  onHistory: () => void
 }) {
-  const [marca, setMarca] = useState('')
-  const [modelo, setModelo] = useState('')
-  const [ano, setAno] = useState('')
-  const [placa, setPlaca] = useState('')
-  const [cor, setCor] = useState('')
-  const [erro, setErro] = useState('')
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (!isValidYear(ano)) {
-      setErro('Ano inválido. Informe 4 dígitos, ex.: 2020.')
-      return
-    }
-    if (!isValidPlate(placa)) {
-      setErro('Placa inválida. Use ABC-1234 ou ABC1D23.')
-      return
-    }
-    setErro('')
-    setLista((prev) => [...prev, { marca, modelo, ano, placa, cor }])
-    setMarca(''); setModelo(''); setAno(''); setPlaca(''); setCor('')
-  }
-
   return (
     <section className="screen profile-screen">
-      <Header back onBack={onHome} />
+      <Header back onBack={onBack} />
       <div className="profile-heading">
         <span className="profile-avatar">▣</span>
-        <div><p className="eyebrow">Minha garagem</p><h1>Veículos</h1><p className="muted">Cadastre os dados básicos do seu veículo</p></div>
+        <div><p className="eyebrow">Minha garagem</p><h1>Veículos</h1><p className="muted">Eles ficam salvos até você excluir</p></div>
       </div>
-
-      <form className="login-form" onSubmit={handleSubmit}>
-        <label htmlFor="marca">Marca</label>
-        <input id="marca" name="marca" type="text" placeholder="Ex.: Fiat" required value={marca} onChange={(e) => setMarca(e.target.value)} />
-
-        <label htmlFor="modelo">Modelo</label>
-        <input id="modelo" name="modelo" type="text" placeholder="Ex.: Uno" required value={modelo} onChange={(e) => setModelo(e.target.value)} />
-
-        <label htmlFor="ano">Ano</label>
-        <input id="ano" name="ano" type="text" inputMode="numeric" maxLength={4} placeholder="Ex.: 2020" required value={ano} onChange={(e) => setAno(maskYear(e.target.value))} />
-
-        <label htmlFor="placa">Placa</label>
-        <input id="placa" name="placa" type="text" maxLength={8} placeholder="ABC1D23" required value={placa} onChange={(e) => setPlaca(maskPlate(e.target.value))} />
-
-        <label htmlFor="cor">Cor</label>
-        <input id="cor" name="cor" type="text" placeholder="Ex.: Prata" required value={cor} onChange={(e) => setCor(e.target.value)} />
-
-        {erro && <div className="login-feedback error"><span>✕</span><p>{erro}</p></div>}
-
-        <button className="primary-button login-button" type="submit">Cadastrar veículo</button>
-      </form>
-
-      <div className="profile-field">
-        <label>Veículos cadastrados</label>
-        {lista.length === 0
-          ? <div className="empty-field">Nenhum veículo cadastrado</div>
-          : lista.map((v, i) => (
-            <div key={i} className="empty-field">{v.marca} {v.modelo} · {v.ano} · {v.placa} · {v.cor}</div>
-          ))}
-      </div>
+      <VehicleList />
       <Nav active="vehicles" onHome={onHome} onProfile={onProfile} onVehicles={() => { }} onHistory={onHistory} />
     </section>
   )
 }
 
-function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile, onHistory, onCreated }: {
+function ConfirmOrder({ service, prefill, onAddVehicle, onBack, onVehicles, onHome, onProfile, onHistory, onCreated }: {
+  prefill: Prefill | null
+  onAddVehicle: (endereco: string) => void
   onCreated: (id: string) => void
   onHistory: () => void
   service: ServiceType
-  frota: Vehicle[]
   onBack: () => void
   onVehicles: () => void
   onHome: () => void
   onProfile: () => void
 }) {
-  const vehicleLabel = (v: Vehicle) => `${v.marca} ${v.modelo} · ${v.placa}`
-  const [veiculo, setVeiculo] = useState(frota[0] ? vehicleLabel(frota[0]) : '')
-  const [endereco, setEndereco] = useState('')
+  const precisaVeiculo = service.requiresVehicle
+  const { veiculos, loading: carregandoVeiculos, erro: erroVeiculos } = useVehicles()
+  const [veiculoId, setVeiculoId] = useState('')
+  const [endereco, setEndereco] = useState(prefill?.endereco ?? '')
+  // Escolha atual; senão o veículo do pedido anterior; senão o primeiro
+  const veiculo = veiculos.find((v) => v.id === veiculoId)
+    ?? veiculos.find((v) => vehicleLabel(v) === prefill?.veiculo)
+    ?? veiculos[0]
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [semSessao, setSemSessao] = useState(false)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!veiculo || !endereco.trim()) {
-      setErro('Informe o veículo e o endereço.')
+    if ((precisaVeiculo && !veiculo) || !endereco.trim()) {
+      setErro(precisaVeiculo ? 'Informe o veículo e o endereço.' : 'Informe o endereço.')
       return
     }
 
@@ -340,7 +297,7 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile, o
       const res = await fetch('/api/historico', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceTypeId: service.id, veiculo, endereco: endereco.trim(), latitude: posicao.lat, longitude: posicao.lng }),
+        body: JSON.stringify({ serviceTypeId: service.id, vehicleId: precisaVeiculo ? veiculo?.id : undefined, endereco: endereco.trim(), latitude: posicao.lat, longitude: posicao.lng }),
       })
 
       if (!res.ok) {
@@ -371,26 +328,34 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile, o
             <div className="profile-card-title"><span>{service.icon}</span><div><strong>{service.name}</strong><small>A partir de {formatPrice(service.basePrice)}</small></div></div>
           </div>
 
-          <label htmlFor="veiculo">Veículo</label>
-          {frota.length === 0 ? (
-            <div className="empty-field">
-              Nenhum veículo cadastrado.{' '}
-              <button type="button" onClick={onVehicles}>Cadastrar veículo</button>
-            </div>
-          ) : (
-            <select id="veiculo" name="veiculo" className="empty-field" value={veiculo} onChange={(e) => setVeiculo(e.target.value)}>
-              {frota.map((v, i) => (
-                <option key={i} value={vehicleLabel(v)}>{vehicleLabel(v)}</option>
-              ))}
-            </select>
+          {precisaVeiculo && (
+            <>
+              <label htmlFor="veiculo">Veículo</label>
+              {carregandoVeiculos ? (
+                <div className="empty-field">Carregando veículos…</div>
+              ) : veiculos.length === 0 ? (
+                <div className="empty-field">
+                  {erroVeiculos || 'Nenhum veículo cadastrado.'}{' '}
+                  <button className="link-button" type="button" onClick={() => onAddVehicle(endereco)}>Cadastrar veículo</button>
+                </div>
+              ) : (
+                <select id="veiculo" name="veiculo" className="empty-field" value={veiculo?.id ?? ''} onChange={(e) => setVeiculoId(e.target.value)}>
+                  {veiculos.map((v) => (
+                    <option key={v.id} value={v.id}>{vehicleLabel(v)}</option>
+                  ))}
+                </select>
+              )}
+            </>
           )}
 
           <label htmlFor="endereco">Endereço / localização</label>
           <input id="endereco" name="endereco" type="text" placeholder="Rua, número, bairro" required value={endereco} onChange={(e) => setEndereco(e.target.value)} />
 
+          <p className="muted">📍 Ao confirmar, pediremos a sua localização.</p>
+
           {erro && <div className="login-feedback error"><span>✕</span><p>{erro} {semSessao && <Link href="/login">Entrar</Link>}</p></div>}
 
-          <button className="primary-button login-button" type="submit" disabled={frota.length === 0 || enviando}>{enviando ? 'Enviando…' : `Solicitar ${service.name}`}</button>
+          <button className="primary-button login-button" type="submit" disabled={(precisaVeiculo && !veiculo) || enviando}>{enviando ? 'Enviando…' : `Solicitar ${service.name}`}</button>
       </form>
       <Nav active="home" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} onHistory={onHistory} />
     </section>
@@ -414,7 +379,7 @@ function TrackingScreen({ orderId, onHome, onProfile, onVehicles, onHistory }: {
   )
 }
 
-function History({ onHome, onProfile, onVehicles, onTrack }: { onTrack: (id: string) => void; onHome: () => void; onProfile: () => void; onVehicles: () => void }) {
+function History({ onHome, onProfile, onVehicles, onTrack, onRepeat }: { onRepeat: (service: ServiceType, anterior: Prefill) => void; onTrack: (id: string) => void; onHome: () => void; onProfile: () => void; onVehicles: () => void }) {
   return (
     <section className="screen profile-screen">
       <Header back onBack={onHome} />
@@ -422,7 +387,7 @@ function History({ onHome, onProfile, onVehicles, onTrack }: { onTrack: (id: str
         <span className="profile-avatar">◷</span>
         <div><p className="eyebrow">Meus pedidos</p><h1>Histórico</h1><p className="muted">Serviços que você solicitou</p></div>
       </div>
-      <OrderHistory onTrack={onTrack} />
+      <OrderHistory onTrack={onTrack} onRepeat={onRepeat} />
       <Nav active="history" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} onHistory={() => { }} />
     </section>
   )

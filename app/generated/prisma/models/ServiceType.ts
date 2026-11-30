@@ -41,6 +41,7 @@ export type ServiceTypeMinAggregateOutputType = {
   icon: string | null
   basePrice: number | null
   active: boolean | null
+  requiresVehicle: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type ServiceTypeMaxAggregateOutputType = {
   icon: string | null
   basePrice: number | null
   active: boolean | null
+  requiresVehicle: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +65,7 @@ export type ServiceTypeCountAggregateOutputType = {
   icon: number
   basePrice: number
   active: number
+  requiresVehicle: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type ServiceTypeMinAggregateInputType = {
   icon?: true
   basePrice?: true
   active?: true
+  requiresVehicle?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +99,7 @@ export type ServiceTypeMaxAggregateInputType = {
   icon?: true
   basePrice?: true
   active?: true
+  requiresVehicle?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type ServiceTypeCountAggregateInputType = {
   icon?: true
   basePrice?: true
   active?: true
+  requiresVehicle?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +210,7 @@ export type ServiceTypeGroupByOutputType = {
   icon: string
   basePrice: number
   active: boolean
+  requiresVehicle: boolean
   createdAt: Date
   updatedAt: Date
   _count: ServiceTypeCountAggregateOutputType | null
@@ -238,6 +245,7 @@ export type ServiceTypeWhereInput = {
   icon?: Prisma.StringFilter<"ServiceType"> | string
   basePrice?: Prisma.IntFilter<"ServiceType"> | number
   active?: Prisma.BoolFilter<"ServiceType"> | boolean
+  requiresVehicle?: Prisma.BoolFilter<"ServiceType"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ServiceType"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ServiceType"> | Date | string
 }
@@ -249,6 +257,7 @@ export type ServiceTypeOrderByWithRelationInput = {
   icon?: Prisma.SortOrder
   basePrice?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  requiresVehicle?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -263,6 +272,7 @@ export type ServiceTypeWhereUniqueInput = Prisma.AtLeast<{
   icon?: Prisma.StringFilter<"ServiceType"> | string
   basePrice?: Prisma.IntFilter<"ServiceType"> | number
   active?: Prisma.BoolFilter<"ServiceType"> | boolean
+  requiresVehicle?: Prisma.BoolFilter<"ServiceType"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ServiceType"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ServiceType"> | Date | string
 }, "id" | "name">
@@ -274,6 +284,7 @@ export type ServiceTypeOrderByWithAggregationInput = {
   icon?: Prisma.SortOrder
   basePrice?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  requiresVehicle?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ServiceTypeCountOrderByAggregateInput
@@ -293,6 +304,7 @@ export type ServiceTypeScalarWhereWithAggregatesInput = {
   icon?: Prisma.StringWithAggregatesFilter<"ServiceType"> | string
   basePrice?: Prisma.IntWithAggregatesFilter<"ServiceType"> | number
   active?: Prisma.BoolWithAggregatesFilter<"ServiceType"> | boolean
+  requiresVehicle?: Prisma.BoolWithAggregatesFilter<"ServiceType"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ServiceType"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ServiceType"> | Date | string
 }
@@ -304,6 +316,7 @@ export type ServiceTypeCreateInput = {
   icon: string
   basePrice: number
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -315,6 +328,7 @@ export type ServiceTypeUncheckedCreateInput = {
   icon: string
   basePrice: number
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -326,6 +340,7 @@ export type ServiceTypeUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   basePrice?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresVehicle?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +352,7 @@ export type ServiceTypeUncheckedUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   basePrice?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresVehicle?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -348,6 +364,7 @@ export type ServiceTypeCreateManyInput = {
   icon: string
   basePrice: number
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -359,6 +376,7 @@ export type ServiceTypeUpdateManyMutationInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   basePrice?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresVehicle?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -370,6 +388,7 @@ export type ServiceTypeUncheckedUpdateManyInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   basePrice?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresVehicle?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,6 +400,7 @@ export type ServiceTypeCountOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   basePrice?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  requiresVehicle?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -396,6 +416,7 @@ export type ServiceTypeMaxOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   basePrice?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  requiresVehicle?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -407,6 +428,7 @@ export type ServiceTypeMinOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   basePrice?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  requiresVehicle?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,6 +446,7 @@ export type ServiceTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   icon?: boolean
   basePrice?: boolean
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["serviceType"]>
@@ -435,6 +458,7 @@ export type ServiceTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   icon?: boolean
   basePrice?: boolean
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["serviceType"]>
@@ -446,6 +470,7 @@ export type ServiceTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   icon?: boolean
   basePrice?: boolean
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["serviceType"]>
@@ -457,11 +482,12 @@ export type ServiceTypeSelectScalar = {
   icon?: boolean
   basePrice?: boolean
   active?: boolean
+  requiresVehicle?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ServiceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "icon" | "basePrice" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceType"]>
+export type ServiceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "icon" | "basePrice" | "active" | "requiresVehicle" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceType"]>
 
 export type $ServiceTypePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ServiceType"
@@ -473,6 +499,7 @@ export type $ServiceTypePayload<ExtArgs extends runtime.Types.Extensions.Interna
     icon: string
     basePrice: number
     active: boolean
+    requiresVehicle: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["serviceType"]>
@@ -904,6 +931,7 @@ export interface ServiceTypeFieldRefs {
   readonly icon: Prisma.FieldRef<"ServiceType", 'String'>
   readonly basePrice: Prisma.FieldRef<"ServiceType", 'Int'>
   readonly active: Prisma.FieldRef<"ServiceType", 'Boolean'>
+  readonly requiresVehicle: Prisma.FieldRef<"ServiceType", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"ServiceType", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ServiceType", 'DateTime'>
 }

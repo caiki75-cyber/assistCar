@@ -110,3 +110,35 @@ button { font: inherit; cursor: pointer; border: 0; }
 .photo-notice small { color: var(--muted); font-size: 10px; }
 .photo-notice-action { padding: 8px 12px; border-radius: 9px; background: var(--red); color: white; font-size: 11px; font-weight: 800; }
 .photo-notice-close { padding: 0 2px; background: none; color: var(--muted); font-size: 20px; }
+
+/* ---------- Suavidade: toques, telas e cards ---------- */
+button, a, input, select, .service-card, .profile-card, .order-history li, .provider-services li { transition: transform .22s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, opacity .25s ease; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):active, a:active { transform: scale(.96); }
+@media (hover: hover) {
+  .service-card:hover, .role-option:hover, .provider-services li:hover, .history-item:hover { transform: translateY(-3px); box-shadow: 0 10px 22px #123a601a; }
+  .primary-button:not(:disabled):hover { transform: translateY(-2px); }
+}
+/* "backwards" libera o transform depois da animação, para o hover funcionar */
+.screen > :not(.bottom-nav):not(dialog), .service-grid > *, .order-history > li, .provider-services > li { animation: rise .38s cubic-bezier(.2, .7, .3, 1) backwards; }
+.service-grid > :nth-child(2), .order-history > :nth-child(2), .provider-services > :nth-child(2) { animation-delay: .05s; }
+.service-grid > :nth-child(3), .order-history > :nth-child(3), .provider-services > :nth-child(3) { animation-delay: .1s; }
+.service-grid > :nth-child(4), .order-history > :nth-child(4), .provider-services > :nth-child(4) { animation-delay: .15s; }
+.service-grid > :nth-child(5), .order-history > :nth-child(5), .provider-services > :nth-child(5) { animation-delay: .2s; }
+.service-grid > :nth-child(n+6), .order-history > :nth-child(n+6), .provider-services > :nth-child(n+6) { animation-delay: .25s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.confirm-modal[open] { animation: pop .24s cubic-bezier(.2, .8, .3, 1.2); }
+.confirm-modal[open]::backdrop { animation: fade .24s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.92) translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+.order-history li.history-item { flex-direction: column; align-items: stretch; gap: 0; }
+.history-header { display: flex; width: 100%; align-items: flex-start; gap: 12px; padding: 0; background: none; color: inherit; text-align: left; }
+.history-info { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.history-item > .history-panel { display: grid; flex: none; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
+.history-item > .history-panel.open { grid-template-rows: 1fr; opacity: 1; }
+.history-panel > div { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
+.history-panel .primary-button { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+}

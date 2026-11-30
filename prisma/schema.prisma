@@ -38,6 +38,7 @@ model User {
   historico  Historico[]
   company    Company?
   pushTokens PushToken[]
+  vehicles   Vehicle[]
 
   @@map("users")
 }
@@ -119,14 +120,16 @@ model Worker {
 }
 
 model ServiceType {
-  id          String   @id @default(uuid()) @db.Uuid
-  name        String   @unique
-  description String
-  icon        String
-  basePrice   Int      @map("base_price")
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String   @unique
+  description     String
+  icon            String
+  basePrice       Int      @map("base_price")
+  active          Boolean  @default(true)
+  // false = o pedido não exige veículo (ex.: chaveiro)
+  requiresVehicle Boolean  @default(true) @map("requires_vehicle")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@map("service_types")
 }
@@ -144,4 +147,21 @@ model PushToken {
 
   @@index([userId])
   @@map("push_tokens")
+}
+
+// Veículos do usuário, mantidos até que ele os exclua
+model Vehicle {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  marca     String
+  modelo    String
+  ano       Int
+  placa     String
+  cor       String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, placa])
+  @@map("vehicles")
 }

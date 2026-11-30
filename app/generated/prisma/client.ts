@@ -76,3 +76,8 @@ export type ServiceType = Prisma.ServiceTypeModel
  * 
  */
 export type PushToken = Prisma.PushTokenModel
+/**
+ * Model Vehicle
+ * 
+ */
+export type Vehicle = Prisma.VehicleModel

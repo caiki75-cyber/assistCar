@@ -7,6 +7,7 @@
  */
 
 import { Role } from "@/app/generated/prisma/enums";
+import { isValidPhone } from "@/lib/masks";
 
 // ---------------------------------------------------------------------------
 // Helpers de validação
@@ -61,8 +62,8 @@ export function validateCreateUserDTO(
     errors.push({ field: "email", message: "E-mail inválido." });
   }
 
-  if (!isNonEmptyString(data.phone)) {
-    errors.push({ field: "phone", message: "Telefone é obrigatório." });
+  if (!isNonEmptyString(data.phone) || !isValidPhone(data.phone.trim())) {
+    errors.push({ field: "phone", message: "Telefone inválido. Use (11) 91234-5678." });
   }
 
   if (!isNonEmptyString(data.password) || (data.password as string).length < 8) {
@@ -141,8 +142,8 @@ export function validateUpdateUserDTO(
   }
 
   if (data.phone !== undefined) {
-    if (!isNonEmptyString(data.phone)) {
-      errors.push({ field: "phone", message: "Telefone não pode ser vazio." });
+    if (!isNonEmptyString(data.phone) || !isValidPhone(data.phone.trim())) {
+      errors.push({ field: "phone", message: "Telefone inválido. Use (11) 91234-5678." });
     } else {
       result.phone = (data.phone as string).trim();
       hasField = true;

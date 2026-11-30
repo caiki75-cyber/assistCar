@@ -4,6 +4,8 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
 import type { LatLng } from '@/components/tracking-map'
+import ProviderApp from '@/components/provider-app'
+import { isValidPlate, isValidYear, maskPlate, maskYear } from '@/lib/masks'
 
 // Leaflet usa `window`, então o mapa só carrega no navegador
 const TrackingMap = dynamic(() => import('@/components/tracking-map'), {
@@ -24,6 +26,7 @@ interface ServiceType {
 
 interface LoggedUser {
   id?: string
+  role?: 'USER' | 'WORKER' | 'ADMIN'
   name: string
   email: string
   phone: string
@@ -46,6 +49,8 @@ function readStoredUser(): LoggedUser | null {
 export default function Page() {
   const [screen, setScreen] = useState<Screen>('home')
   const [user, setUser] = useState<LoggedUser | null>(null)
+  // Evita mostrar a tela de cliente antes de saber quem está logado
+  const [pronto, setPronto] = useState(false)
   // true = section Veículos aberta
   const [veiculos, setVeiculos] = useState(false)
   // Veículos cadastrados (compartilhado entre Veículos e Confirmar pedido)
@@ -60,6 +65,7 @@ export default function Page() {
   // Carrega o usuário logado e acompanha mudanças feitas em outras abas
   useEffect(() => {
     setUser(readStoredUser())
+    setPronto(true)
     const onStorage = (e: StorageEvent) => {
       if (e.key === USER_KEY) setUser(readStoredUser())
     }
@@ -72,6 +78,18 @@ export default function Page() {
     setUser(next)
     if (next) localStorage.setItem(USER_KEY, JSON.stringify(next))
     else localStorage.removeItem(USER_KEY)
+  }
+
+  // Provedor de serviço tem uma interface completamente diferente
+  if (!pronto || user?.role === 'WORKER') {
+    return (
+      <main className="app-shell">
+        <div className="phone-frame">
+          {pronto && user?.id && <ProviderApp userId={user.id} userName={user.name} onLogout={() => updateUser(null)} />}
+        </div>
+        <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Área do provedor de serviço.</p></div>
+      </main>
+    )
   }
 
   return (
@@ -207,10 +225,20 @@ function Vehicles({ lista, setLista, onHome, onProfile }: {
   const [ano, setAno] = useState('')
   const [placa, setPlaca] = useState('')
   const [cor, setCor] = useState('')
+  const [erro, setErro] = useState('')
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setLista((prev) => [...prev, { marca, modelo, ano, placa: placa.toUpperCase(), cor }])
+    if (!isValidYear(ano)) {
+      setErro('Ano inválido. Informe 4 dígitos, ex.: 2020.')
+      return
+    }
+    if (!isValidPlate(placa)) {
+      setErro('Placa inválida. Use ABC-1234 ou ABC1D23.')
+      return
+    }
+    setErro('')
+    setLista((prev) => [...prev, { marca, modelo, ano, placa, cor }])
     setMarca(''); setModelo(''); setAno(''); setPlaca(''); setCor('')
   }
 
@@ -230,13 +258,15 @@ function Vehicles({ lista, setLista, onHome, onProfile }: {
         <input id="modelo" name="modelo" type="text" placeholder="Ex.: Uno" required value={modelo} onChange={(e) => setModelo(e.target.value)} />
 
         <label htmlFor="ano">Ano</label>
-        <input id="ano" name="ano" type="number" min={1900} max={2100} placeholder="Ex.: 2020" required value={ano} onChange={(e) => setAno(e.target.value)} />
+        <input id="ano" name="ano" type="text" inputMode="numeric" maxLength={4} placeholder="Ex.: 2020" required value={ano} onChange={(e) => setAno(maskYear(e.target.value))} />
 
         <label htmlFor="placa">Placa</label>
-        <input id="placa" name="placa" type="text" maxLength={8} placeholder="ABC1D23" required value={placa} onChange={(e) => setPlaca(e.target.value)} />
+        <input id="placa" name="placa" type="text" maxLength={8} placeholder="ABC1D23" required value={placa} onChange={(e) => setPlaca(maskPlate(e.target.value))} />
 
         <label htmlFor="cor">Cor</label>
         <input id="cor" name="cor" type="text" placeholder="Ex.: Prata" required value={cor} onChange={(e) => setCor(e.target.value)} />
+
+        {erro && <div className="login-feedback error"><span>✕</span><p>{erro}</p></div>}
 
         <button className="primary-button login-button" type="submit">Cadastrar veículo</button>
       </form>

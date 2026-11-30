@@ -52,6 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  Company: 'Company',
+  ProviderService: 'ProviderService',
   Historico: 'Historico',
   Worker: 'Worker',
   ServiceType: 'ServiceType'
@@ -86,6 +88,34 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const CompanyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  nome: 'nome',
+  documento: 'documento',
+  telefone: 'telefone',
+  endereco: 'endereco',
+  descricao: 'descricao',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
+
+
+export const ProviderServiceScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  nome: 'nome',
+  icone: 'icone',
+  descricao: 'descricao',
+  preco: 'preco',
+  createdAt: 'createdAt'
+} as const
+
+export type ProviderServiceScalarFieldEnum = (typeof ProviderServiceScalarFieldEnum)[keyof typeof ProviderServiceScalarFieldEnum]
 
 
 export const HistoricoScalarFieldEnum = {

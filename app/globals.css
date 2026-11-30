@@ -59,3 +59,30 @@ button { font: inherit; cursor: pointer; border: 0; }
 .role-option strong { font-size: 14px; }
 .role-option small { color: var(--muted); font-size: 11px; }
 .role-option:hover, .role-option:focus-visible { border-color: var(--red); box-shadow: 0 0 0 3px #f5223814; outline: none; }
+
+.provider-logout { color: var(--red); font-size: 12px; font-weight: 800; text-decoration: none; }
+.section-heading .add-service { display: flex; width: 52px; height: 52px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: var(--red); color: white; font-size: 34px; font-weight: 400; line-height: 1; box-shadow: 0 6px 16px #f5223840; }
+.provider-services { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.provider-services li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--navy); }
+.provider-services li div { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.provider-services strong { font-size: 13px; }
+.provider-services small { color: var(--muted); font-size: 10px; }
+.provider-services li > button { background: none; color: var(--red); font-size: 22px; }
+.password-field { position: relative; }
+.password-field:has(button) input { padding-right: 46px; }
+.password-field button { position: absolute; top: 0; right: 4px; display: flex; width: 40px; height: 46px; align-items: center; justify-content: center; background: transparent; color: var(--muted); }
+.password-field button:hover, .password-field button:focus-visible { color: var(--red); }
+.confirm-modal { margin: auto; width: min(330px, calc(100vw - 40px)); padding: 0; border: 0; border-radius: 22px; background: white; color: var(--navy); box-shadow: 0 24px 60px #06192f4d; }
+.confirm-modal::backdrop { background: #06192f8c; backdrop-filter: blur(3px); }
+.confirm-modal-body { display: flex; flex-direction: column; align-items: center; padding: 26px 22px 20px; text-align: center; }
+.confirm-modal-icon { display: flex; width: 58px; height: 58px; align-items: center; justify-content: center; border-radius: 50%; background: #f5223814; font-size: 26px; }
+.confirm-modal h2 { margin: 16px 0 8px; font-size: 18px; }
+.confirm-modal p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.confirm-modal p strong { color: var(--navy); }
+.confirm-modal .confirm-modal-error { margin-top: 12px; color: var(--red); font-weight: 700; }
+.confirm-modal-actions { display: flex; width: 100%; gap: 10px; margin-top: 22px; }
+.confirm-modal-actions button { flex: 1; height: 44px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+.confirm-modal-cancel { border: 1px solid var(--line); background: white; color: var(--navy); }
+.confirm-modal-confirm { background: var(--red); color: white; }
+.confirm-modal-actions button:disabled { cursor: default; opacity: .6; }
+.confirm-modal-actions button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }

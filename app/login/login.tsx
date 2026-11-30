@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { isValidPhone, maskPhone } from '@/lib/masks'
 
 type FormMode = 'login' | 'register'
 type AccountRole = 'USER' | 'WORKER'
@@ -25,6 +27,7 @@ export default function Login() {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   function clearFeedback() {
     setFeedback(null)
@@ -32,6 +35,7 @@ export default function Login() {
 
   function switchToRegister(prefillEmail?: string) {
     setMode('register')
+    setShowPassword(false)
     setRole(null)
     setFeedback(null)
     setPassword('')
@@ -41,6 +45,7 @@ export default function Login() {
 
   function switchToLogin() {
     setMode('login')
+    setShowPassword(false)
     setFeedback(null)
     setPassword('')
     setPasswordConfirmation('')
@@ -117,6 +122,11 @@ export default function Login() {
 
     if (!name.trim() || !email.trim() || !phone.trim() || !password) {
       setFeedback({ message: 'Preencha todos os campos.', type: 'error' })
+      return
+    }
+
+    if (!isValidPhone(phone)) {
+      setFeedback({ message: 'Telefone inválido. Use (11) 91234-5678 ou (11) 3123-4567.', type: 'error' })
       return
     }
 
@@ -257,11 +267,13 @@ export default function Login() {
                   id="phone"
                   name="phone"
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={15}
                   placeholder="(00) 00000-0000"
                   autoComplete="tel"
                   required
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(maskPhone(e.target.value))}
                 />
               </>
             )}
@@ -270,30 +282,42 @@ export default function Login() {
               <label htmlFor="password">Senha</label>
               {mode === 'login' && <button type="button">Esqueci minha senha</button>}
             </div>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Digite sua senha'}
-              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="password-field">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Digite sua senha'}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
 
             {mode === 'register' && (
               <>
                 <label htmlFor="password-confirmation">Confirmar senha</label>
-                <input
-                  id="password-confirmation"
-                  name="passwordConfirmation"
-                  type="password"
-                  placeholder="Digite sua senha novamente"
-                  autoComplete="new-password"
-                  required
-                  value={passwordConfirmation}
-                  onChange={(e) => setPasswordConfirmation(e.target.value)}
-                />
+                <div className="password-field">
+                  <input
+                    id="password-confirmation"
+                    name="passwordConfirmation"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Digite sua senha novamente"
+                    autoComplete="new-password"
+                    required
+                    value={passwordConfirmation}
+                    onChange={(e) => setPasswordConfirmation(e.target.value)}
+                  />
+                </div>
               </>
             )}
 

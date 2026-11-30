@@ -47,6 +47,16 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model Company
+ * 
+ */
+export type Company = Prisma.CompanyModel
+/**
+ * Model ProviderService
+ * 
+ */
+export type ProviderService = Prisma.ProviderServiceModel
+/**
  * Model Historico
  * 
  */

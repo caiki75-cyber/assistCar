@@ -9,6 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User'
+export type * from './models/Company'
+export type * from './models/ProviderService'
 export type * from './models/Historico'
 export type * from './models/Worker'
 export type * from './models/ServiceType'

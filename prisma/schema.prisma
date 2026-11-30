@@ -27,8 +27,43 @@ model User {
 
   worker    Worker?
   historico Historico[]
+  company   Company?
 
   @@map("users")
+}
+
+// Empresa do provedor de serviço
+model Company {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  nome      String
+  documento String
+  telefone  String
+  endereco  String
+  descricao String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services ProviderService[]
+
+  @@map("companies")
+}
+
+// Serviço oferecido por uma empresa (do catálogo ou personalizado)
+model ProviderService {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  nome      String
+  icone     String
+  descricao String   @default("")
+  preco     Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, nome])
+  @@map("provider_services")
 }
 
 // Histórico de pedidos de assistência

@@ -1,15 +1,15 @@
 /**
- * Sessão do usuário em cookie httpOnly.
+ * Sessão do usuário: cookie httpOnly no site, token Bearer no aplicativo.
  *
  * Somente para uso no servidor (Route Handlers).
- * O ID do usuário vem sempre do cookie assinado, nunca do corpo ou da URL.
+ * O ID do usuário vem sempre do token assinado, nunca do corpo ou da URL.
  */
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { httpOnly, secure as cookieSecret } from "@/src/config/env";
 import { errorResponse } from "@/src/lib/api-response";
 import { prisma } from "@/src/lib/prisma";
-import { createToken, SESSION_MAX_AGE, verifyToken } from "@/src/lib/session-token";
+import { APP_TOKEN_MAX_AGE, createToken, SESSION_MAX_AGE, verifyToken } from "@/src/lib/session-token";
 
 const COOKIE_NAME = "assistcar_session";
 
@@ -34,13 +34,27 @@ export async function createSession(userId: string): Promise<void> {
   (await cookies()).set(COOKIE_NAME, token, { ...cookieOptions, maxAge: SESSION_MAX_AGE });
 }
 
+/** Token que o aplicativo guarda e envia em `Authorization: Bearer <token>`. */
+export function createAppToken(userId: string): string {
+  return createToken(userId, getSecret(), Date.now(), APP_TOKEN_MAX_AGE);
+}
+
+// Se houver cabeçalho Authorization, ele vale no lugar do cookie
+async function readToken(): Promise<string | undefined> {
+  const authorization = (await headers()).get("authorization");
+  if (authorization !== null) {
+    return /^Bearer (\S+)$/i.exec(authorization)?.[1];
+  }
+  return (await cookies()).get(COOKIE_NAME)?.value;
+}
+
 export async function destroySession(): Promise<void> {
   (await cookies()).set(COOKIE_NAME, "", { ...cookieOptions, maxAge: 0 });
 }
 
 /** Usuário logado, lido do banco (reflete exclusão e mudança de perfil). */
 export async function getSessionUser() {
-  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  const token = await readToken();
   if (!token) return null;
 
   const userId = verifyToken(token, getSecret());

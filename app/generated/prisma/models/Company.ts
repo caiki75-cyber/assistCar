@@ -20,8 +20,20 @@ export type CompanyModel = runtime.Types.Result.DefaultSelection<Prisma.$Company
 
 export type AggregateCompany = {
   _count: CompanyCountAggregateOutputType | null
+  _avg: CompanyAvgAggregateOutputType | null
+  _sum: CompanySumAggregateOutputType | null
   _min: CompanyMinAggregateOutputType | null
   _max: CompanyMaxAggregateOutputType | null
+}
+
+export type CompanyAvgAggregateOutputType = {
+  latitude: number | null
+  longitude: number | null
+}
+
+export type CompanySumAggregateOutputType = {
+  latitude: number | null
+  longitude: number | null
 }
 
 export type CompanyMinAggregateOutputType = {
@@ -34,6 +46,10 @@ export type CompanyMinAggregateOutputType = {
   descricao: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  online: boolean | null
+  latitude: number | null
+  longitude: number | null
+  locationAt: Date | null
 }
 
 export type CompanyMaxAggregateOutputType = {
@@ -46,6 +62,10 @@ export type CompanyMaxAggregateOutputType = {
   descricao: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  online: boolean | null
+  latitude: number | null
+  longitude: number | null
+  locationAt: Date | null
 }
 
 export type CompanyCountAggregateOutputType = {
@@ -58,9 +78,23 @@ export type CompanyCountAggregateOutputType = {
   descricao: number
   createdAt: number
   updatedAt: number
+  online: number
+  latitude: number
+  longitude: number
+  locationAt: number
   _all: number
 }
 
+
+export type CompanyAvgAggregateInputType = {
+  latitude?: true
+  longitude?: true
+}
+
+export type CompanySumAggregateInputType = {
+  latitude?: true
+  longitude?: true
+}
 
 export type CompanyMinAggregateInputType = {
   id?: true
@@ -72,6 +106,10 @@ export type CompanyMinAggregateInputType = {
   descricao?: true
   createdAt?: true
   updatedAt?: true
+  online?: true
+  latitude?: true
+  longitude?: true
+  locationAt?: true
 }
 
 export type CompanyMaxAggregateInputType = {
@@ -84,6 +122,10 @@ export type CompanyMaxAggregateInputType = {
   descricao?: true
   createdAt?: true
   updatedAt?: true
+  online?: true
+  latitude?: true
+  longitude?: true
+  locationAt?: true
 }
 
 export type CompanyCountAggregateInputType = {
@@ -96,6 +138,10 @@ export type CompanyCountAggregateInputType = {
   descricao?: true
   createdAt?: true
   updatedAt?: true
+  online?: true
+  latitude?: true
+  longitude?: true
+  locationAt?: true
   _all?: true
 }
 
@@ -137,6 +183,18 @@ export type CompanyAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CompanyAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CompanySumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CompanyMinAggregateInputType
@@ -167,6 +225,8 @@ export type CompanyGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: CompanyCountAggregateInputType | true
+  _avg?: CompanyAvgAggregateInputType
+  _sum?: CompanySumAggregateInputType
   _min?: CompanyMinAggregateInputType
   _max?: CompanyMaxAggregateInputType
 }
@@ -181,7 +241,13 @@ export type CompanyGroupByOutputType = {
   descricao: string
   createdAt: Date
   updatedAt: Date
+  online: boolean
+  latitude: number | null
+  longitude: number | null
+  locationAt: Date | null
   _count: CompanyCountAggregateOutputType | null
+  _avg: CompanyAvgAggregateOutputType | null
+  _sum: CompanySumAggregateOutputType | null
   _min: CompanyMinAggregateOutputType | null
   _max: CompanyMaxAggregateOutputType | null
 }
@@ -214,8 +280,13 @@ export type CompanyWhereInput = {
   descricao?: Prisma.StringFilter<"Company"> | string
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  online?: Prisma.BoolFilter<"Company"> | boolean
+  latitude?: Prisma.FloatNullableFilter<"Company"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Company"> | number | null
+  locationAt?: Prisma.DateTimeNullableFilter<"Company"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   services?: Prisma.ProviderServiceListRelationFilter
+  pedidos?: Prisma.HistoricoListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -228,8 +299,13 @@ export type CompanyOrderByWithRelationInput = {
   descricao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  online?: Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   services?: Prisma.ProviderServiceOrderByRelationAggregateInput
+  pedidos?: Prisma.HistoricoOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -245,8 +321,13 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   descricao?: Prisma.StringFilter<"Company"> | string
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
+  online?: Prisma.BoolFilter<"Company"> | boolean
+  latitude?: Prisma.FloatNullableFilter<"Company"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Company"> | number | null
+  locationAt?: Prisma.DateTimeNullableFilter<"Company"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   services?: Prisma.ProviderServiceListRelationFilter
+  pedidos?: Prisma.HistoricoListRelationFilter
 }, "id" | "userId">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -259,9 +340,15 @@ export type CompanyOrderByWithAggregationInput = {
   descricao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  online?: Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CompanyCountOrderByAggregateInput
+  _avg?: Prisma.CompanyAvgOrderByAggregateInput
   _max?: Prisma.CompanyMaxOrderByAggregateInput
   _min?: Prisma.CompanyMinOrderByAggregateInput
+  _sum?: Prisma.CompanySumOrderByAggregateInput
 }
 
 export type CompanyScalarWhereWithAggregatesInput = {
@@ -277,6 +364,10 @@ export type CompanyScalarWhereWithAggregatesInput = {
   descricao?: Prisma.StringWithAggregatesFilter<"Company"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
+  online?: Prisma.BoolWithAggregatesFilter<"Company"> | boolean
+  latitude?: Prisma.FloatNullableWithAggregatesFilter<"Company"> | number | null
+  longitude?: Prisma.FloatNullableWithAggregatesFilter<"Company"> | number | null
+  locationAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
 }
 
 export type CompanyCreateInput = {
@@ -288,8 +379,13 @@ export type CompanyCreateInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutCompanyInput
   services?: Prisma.ProviderServiceCreateNestedManyWithoutCompanyInput
+  pedidos?: Prisma.HistoricoCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -302,7 +398,12 @@ export type CompanyUncheckedCreateInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
   services?: Prisma.ProviderServiceUncheckedCreateNestedManyWithoutCompanyInput
+  pedidos?: Prisma.HistoricoUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -314,8 +415,13 @@ export type CompanyUpdateInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCompanyNestedInput
   services?: Prisma.ProviderServiceUpdateManyWithoutCompanyNestedInput
+  pedidos?: Prisma.HistoricoUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -328,7 +434,12 @@ export type CompanyUncheckedUpdateInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   services?: Prisma.ProviderServiceUncheckedUpdateManyWithoutCompanyNestedInput
+  pedidos?: Prisma.HistoricoUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -341,6 +452,10 @@ export type CompanyCreateManyInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
 }
 
 export type CompanyUpdateManyMutationInput = {
@@ -352,6 +467,10 @@ export type CompanyUpdateManyMutationInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CompanyUncheckedUpdateManyInput = {
@@ -364,6 +483,10 @@ export type CompanyUncheckedUpdateManyInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CompanyNullableScalarRelationFilter = {
@@ -381,6 +504,15 @@ export type CompanyCountOrderByAggregateInput = {
   descricao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  online?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
+  locationAt?: Prisma.SortOrder
+}
+
+export type CompanyAvgOrderByAggregateInput = {
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type CompanyMaxOrderByAggregateInput = {
@@ -393,6 +525,10 @@ export type CompanyMaxOrderByAggregateInput = {
   descricao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  online?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
+  locationAt?: Prisma.SortOrder
 }
 
 export type CompanyMinOrderByAggregateInput = {
@@ -405,6 +541,15 @@ export type CompanyMinOrderByAggregateInput = {
   descricao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  online?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
+  locationAt?: Prisma.SortOrder
+}
+
+export type CompanySumOrderByAggregateInput = {
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type CompanyScalarRelationFilter = {
@@ -444,6 +589,22 @@ export type CompanyUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutUserInput, Prisma.CompanyUpdateWithoutUserInput>, Prisma.CompanyUncheckedUpdateWithoutUserInput>
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type CompanyCreateNestedOneWithoutServicesInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutServicesInput, Prisma.CompanyUncheckedCreateWithoutServicesInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutServicesInput
@@ -458,6 +619,22 @@ export type CompanyUpdateOneRequiredWithoutServicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutServicesInput, Prisma.CompanyUpdateWithoutServicesInput>, Prisma.CompanyUncheckedUpdateWithoutServicesInput>
 }
 
+export type CompanyCreateNestedOneWithoutPedidosInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutPedidosInput, Prisma.CompanyUncheckedCreateWithoutPedidosInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutPedidosInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneWithoutPedidosNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutPedidosInput, Prisma.CompanyUncheckedCreateWithoutPedidosInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutPedidosInput
+  upsert?: Prisma.CompanyUpsertWithoutPedidosInput
+  disconnect?: Prisma.CompanyWhereInput | boolean
+  delete?: Prisma.CompanyWhereInput | boolean
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutPedidosInput, Prisma.CompanyUpdateWithoutPedidosInput>, Prisma.CompanyUncheckedUpdateWithoutPedidosInput>
+}
+
 export type CompanyCreateWithoutUserInput = {
   id?: string
   nome: string
@@ -467,7 +644,12 @@ export type CompanyCreateWithoutUserInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
   services?: Prisma.ProviderServiceCreateNestedManyWithoutCompanyInput
+  pedidos?: Prisma.HistoricoCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUserInput = {
@@ -479,7 +661,12 @@ export type CompanyUncheckedCreateWithoutUserInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
   services?: Prisma.ProviderServiceUncheckedCreateNestedManyWithoutCompanyInput
+  pedidos?: Prisma.HistoricoUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUserInput = {
@@ -507,7 +694,12 @@ export type CompanyUpdateWithoutUserInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   services?: Prisma.ProviderServiceUpdateManyWithoutCompanyNestedInput
+  pedidos?: Prisma.HistoricoUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUserInput = {
@@ -519,7 +711,12 @@ export type CompanyUncheckedUpdateWithoutUserInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   services?: Prisma.ProviderServiceUncheckedUpdateManyWithoutCompanyNestedInput
+  pedidos?: Prisma.HistoricoUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutServicesInput = {
@@ -531,7 +728,12 @@ export type CompanyCreateWithoutServicesInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutCompanyInput
+  pedidos?: Prisma.HistoricoCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutServicesInput = {
@@ -544,6 +746,11 @@ export type CompanyUncheckedCreateWithoutServicesInput = {
   descricao?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
+  pedidos?: Prisma.HistoricoUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutServicesInput = {
@@ -571,7 +778,12 @@ export type CompanyUpdateWithoutServicesInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCompanyNestedInput
+  pedidos?: Prisma.HistoricoUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutServicesInput = {
@@ -584,6 +796,95 @@ export type CompanyUncheckedUpdateWithoutServicesInput = {
   descricao?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pedidos?: Prisma.HistoricoUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutPedidosInput = {
+  id?: string
+  nome: string
+  documento: string
+  telefone: string
+  endereco: string
+  descricao?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
+  user: Prisma.UserCreateNestedOneWithoutCompanyInput
+  services?: Prisma.ProviderServiceCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutPedidosInput = {
+  id?: string
+  userId: string
+  nome: string
+  documento: string
+  telefone: string
+  endereco: string
+  descricao?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  online?: boolean
+  latitude?: number | null
+  longitude?: number | null
+  locationAt?: Date | string | null
+  services?: Prisma.ProviderServiceUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutPedidosInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutPedidosInput, Prisma.CompanyUncheckedCreateWithoutPedidosInput>
+}
+
+export type CompanyUpsertWithoutPedidosInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutPedidosInput, Prisma.CompanyUncheckedUpdateWithoutPedidosInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutPedidosInput, Prisma.CompanyUncheckedCreateWithoutPedidosInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutPedidosInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutPedidosInput, Prisma.CompanyUncheckedUpdateWithoutPedidosInput>
+}
+
+export type CompanyUpdateWithoutPedidosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.StringFieldUpdateOperationsInput | string
+  documento?: Prisma.StringFieldUpdateOperationsInput | string
+  telefone?: Prisma.StringFieldUpdateOperationsInput | string
+  endereco?: Prisma.StringFieldUpdateOperationsInput | string
+  descricao?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutCompanyNestedInput
+  services?: Prisma.ProviderServiceUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutPedidosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  nome?: Prisma.StringFieldUpdateOperationsInput | string
+  documento?: Prisma.StringFieldUpdateOperationsInput | string
+  telefone?: Prisma.StringFieldUpdateOperationsInput | string
+  endereco?: Prisma.StringFieldUpdateOperationsInput | string
+  descricao?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  online?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  locationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  services?: Prisma.ProviderServiceUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 
@@ -593,10 +894,12 @@ export type CompanyUncheckedUpdateWithoutServicesInput = {
 
 export type CompanyCountOutputType = {
   services: number
+  pedidos: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   services?: boolean | CompanyCountOutputTypeCountServicesArgs
+  pedidos?: boolean | CompanyCountOutputTypeCountPedidosArgs
 }
 
 /**
@@ -616,6 +919,13 @@ export type CompanyCountOutputTypeCountServicesArgs<ExtArgs extends runtime.Type
   where?: Prisma.ProviderServiceWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountPedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HistoricoWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -627,8 +937,13 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   descricao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  online?: boolean
+  latitude?: boolean
+  longitude?: boolean
+  locationAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Company$servicesArgs<ExtArgs>
+  pedidos?: boolean | Prisma.Company$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -642,6 +957,10 @@ export type CompanySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   descricao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  online?: boolean
+  latitude?: boolean
+  longitude?: boolean
+  locationAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -655,6 +974,10 @@ export type CompanySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   descricao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  online?: boolean
+  latitude?: boolean
+  longitude?: boolean
+  locationAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -668,12 +991,17 @@ export type CompanySelectScalar = {
   descricao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  online?: boolean
+  latitude?: boolean
+  longitude?: boolean
+  locationAt?: boolean
 }
 
-export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "nome" | "documento" | "telefone" | "endereco" | "descricao" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
+export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "nome" | "documento" | "telefone" | "endereco" | "descricao" | "createdAt" | "updatedAt" | "online" | "latitude" | "longitude" | "locationAt", ExtArgs["result"]["company"]>
 export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   services?: boolean | Prisma.Company$servicesArgs<ExtArgs>
+  pedidos?: boolean | Prisma.Company$pedidosArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -688,6 +1016,7 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     services: Prisma.$ProviderServicePayload<ExtArgs>[]
+    pedidos: Prisma.$HistoricoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -699,6 +1028,10 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     descricao: string
     createdAt: Date
     updatedAt: Date
+    online: boolean
+    latitude: number | null
+    longitude: number | null
+    locationAt: Date | null
   }, ExtArgs["result"]["company"]>
   composites: {}
 }
@@ -1095,6 +1428,7 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   services<T extends Prisma.Company$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProviderServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pedidos<T extends Prisma.Company$pedidosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$pedidosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HistoricoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1133,6 +1467,10 @@ export interface CompanyFieldRefs {
   readonly descricao: Prisma.FieldRef<"Company", 'String'>
   readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
+  readonly online: Prisma.FieldRef<"Company", 'Boolean'>
+  readonly latitude: Prisma.FieldRef<"Company", 'Float'>
+  readonly longitude: Prisma.FieldRef<"Company", 'Float'>
+  readonly locationAt: Prisma.FieldRef<"Company", 'DateTime'>
 }
     
 
@@ -1555,6 +1893,30 @@ export type Company$servicesArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ProviderServiceScalarFieldEnum | Prisma.ProviderServiceScalarFieldEnum[]
+}
+
+/**
+ * Company.pedidos
+ */
+export type Company$pedidosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Historico
+   */
+  select?: Prisma.HistoricoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Historico
+   */
+  omit?: Prisma.HistoricoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HistoricoInclude<ExtArgs> | null
+  where?: Prisma.HistoricoWhereInput
+  orderBy?: Prisma.HistoricoOrderByWithRelationInput | Prisma.HistoricoOrderByWithRelationInput[]
+  cursor?: Prisma.HistoricoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HistoricoScalarFieldEnum | Prisma.HistoricoScalarFieldEnum[]
 }
 
 /**

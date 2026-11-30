@@ -28,10 +28,14 @@ export type AggregateHistorico = {
 
 export type HistoricoAvgAggregateOutputType = {
   preco: number | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type HistoricoSumAggregateOutputType = {
   preco: number | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type HistoricoMinAggregateOutputType = {
@@ -43,6 +47,10 @@ export type HistoricoMinAggregateOutputType = {
   veiculo: string | null
   endereco: string | null
   createdAt: Date | null
+  status: $Enums.OrderStatus | null
+  companyId: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type HistoricoMaxAggregateOutputType = {
@@ -54,6 +62,10 @@ export type HistoricoMaxAggregateOutputType = {
   veiculo: string | null
   endereco: string | null
   createdAt: Date | null
+  status: $Enums.OrderStatus | null
+  companyId: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type HistoricoCountAggregateOutputType = {
@@ -65,16 +77,24 @@ export type HistoricoCountAggregateOutputType = {
   veiculo: number
   endereco: number
   createdAt: number
+  status: number
+  companyId: number
+  latitude: number
+  longitude: number
   _all: number
 }
 
 
 export type HistoricoAvgAggregateInputType = {
   preco?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type HistoricoSumAggregateInputType = {
   preco?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type HistoricoMinAggregateInputType = {
@@ -86,6 +106,10 @@ export type HistoricoMinAggregateInputType = {
   veiculo?: true
   endereco?: true
   createdAt?: true
+  status?: true
+  companyId?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type HistoricoMaxAggregateInputType = {
@@ -97,6 +121,10 @@ export type HistoricoMaxAggregateInputType = {
   veiculo?: true
   endereco?: true
   createdAt?: true
+  status?: true
+  companyId?: true
+  latitude?: true
+  longitude?: true
 }
 
 export type HistoricoCountAggregateInputType = {
@@ -108,6 +136,10 @@ export type HistoricoCountAggregateInputType = {
   veiculo?: true
   endereco?: true
   createdAt?: true
+  status?: true
+  companyId?: true
+  latitude?: true
+  longitude?: true
   _all?: true
 }
 
@@ -206,6 +238,10 @@ export type HistoricoGroupByOutputType = {
   veiculo: string
   endereco: string
   createdAt: Date
+  status: $Enums.OrderStatus
+  companyId: string | null
+  latitude: number | null
+  longitude: number | null
   _count: HistoricoCountAggregateOutputType | null
   _avg: HistoricoAvgAggregateOutputType | null
   _sum: HistoricoSumAggregateOutputType | null
@@ -240,7 +276,12 @@ export type HistoricoWhereInput = {
   veiculo?: Prisma.StringFilter<"Historico"> | string
   endereco?: Prisma.StringFilter<"Historico"> | string
   createdAt?: Prisma.DateTimeFilter<"Historico"> | Date | string
+  status?: Prisma.EnumOrderStatusFilter<"Historico"> | $Enums.OrderStatus
+  companyId?: Prisma.UuidNullableFilter<"Historico"> | string | null
+  latitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
 }
 
 export type HistoricoOrderByWithRelationInput = {
@@ -252,7 +293,12 @@ export type HistoricoOrderByWithRelationInput = {
   veiculo?: Prisma.SortOrder
   endereco?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  companyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  company?: Prisma.CompanyOrderByWithRelationInput
 }
 
 export type HistoricoWhereUniqueInput = Prisma.AtLeast<{
@@ -267,7 +313,12 @@ export type HistoricoWhereUniqueInput = Prisma.AtLeast<{
   veiculo?: Prisma.StringFilter<"Historico"> | string
   endereco?: Prisma.StringFilter<"Historico"> | string
   createdAt?: Prisma.DateTimeFilter<"Historico"> | Date | string
+  status?: Prisma.EnumOrderStatusFilter<"Historico"> | $Enums.OrderStatus
+  companyId?: Prisma.UuidNullableFilter<"Historico"> | string | null
+  latitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
 }, "id">
 
 export type HistoricoOrderByWithAggregationInput = {
@@ -279,6 +330,10 @@ export type HistoricoOrderByWithAggregationInput = {
   veiculo?: Prisma.SortOrder
   endereco?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  companyId?: Prisma.SortOrderInput | Prisma.SortOrder
+  latitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  longitude?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.HistoricoCountOrderByAggregateInput
   _avg?: Prisma.HistoricoAvgOrderByAggregateInput
   _max?: Prisma.HistoricoMaxOrderByAggregateInput
@@ -298,6 +353,10 @@ export type HistoricoScalarWhereWithAggregatesInput = {
   veiculo?: Prisma.StringWithAggregatesFilter<"Historico"> | string
   endereco?: Prisma.StringWithAggregatesFilter<"Historico"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Historico"> | Date | string
+  status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Historico"> | $Enums.OrderStatus
+  companyId?: Prisma.UuidNullableWithAggregatesFilter<"Historico"> | string | null
+  latitude?: Prisma.FloatNullableWithAggregatesFilter<"Historico"> | number | null
+  longitude?: Prisma.FloatNullableWithAggregatesFilter<"Historico"> | number | null
 }
 
 export type HistoricoCreateInput = {
@@ -308,7 +367,11 @@ export type HistoricoCreateInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  latitude?: number | null
+  longitude?: number | null
   user?: Prisma.UserCreateNestedOneWithoutHistoricoInput
+  company?: Prisma.CompanyCreateNestedOneWithoutPedidosInput
 }
 
 export type HistoricoUncheckedCreateInput = {
@@ -320,6 +383,10 @@ export type HistoricoUncheckedCreateInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  companyId?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export type HistoricoUpdateInput = {
@@ -330,7 +397,11 @@ export type HistoricoUpdateInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   user?: Prisma.UserUpdateOneWithoutHistoricoNestedInput
+  company?: Prisma.CompanyUpdateOneWithoutPedidosNestedInput
 }
 
 export type HistoricoUncheckedUpdateInput = {
@@ -342,6 +413,10 @@ export type HistoricoUncheckedUpdateInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  companyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type HistoricoCreateManyInput = {
@@ -353,6 +428,10 @@ export type HistoricoCreateManyInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  companyId?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export type HistoricoUpdateManyMutationInput = {
@@ -363,6 +442,9 @@ export type HistoricoUpdateManyMutationInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type HistoricoUncheckedUpdateManyInput = {
@@ -374,6 +456,10 @@ export type HistoricoUncheckedUpdateManyInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  companyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type HistoricoListRelationFilter = {
@@ -395,10 +481,16 @@ export type HistoricoCountOrderByAggregateInput = {
   veiculo?: Prisma.SortOrder
   endereco?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  companyId?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type HistoricoAvgOrderByAggregateInput = {
   preco?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type HistoricoMaxOrderByAggregateInput = {
@@ -410,6 +502,10 @@ export type HistoricoMaxOrderByAggregateInput = {
   veiculo?: Prisma.SortOrder
   endereco?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  companyId?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type HistoricoMinOrderByAggregateInput = {
@@ -421,10 +517,16 @@ export type HistoricoMinOrderByAggregateInput = {
   veiculo?: Prisma.SortOrder
   endereco?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  companyId?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type HistoricoSumOrderByAggregateInput = {
   preco?: Prisma.SortOrder
+  latitude?: Prisma.SortOrder
+  longitude?: Prisma.SortOrder
 }
 
 export type HistoricoCreateNestedManyWithoutUserInput = {
@@ -469,8 +571,50 @@ export type HistoricoUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.HistoricoScalarWhereInput | Prisma.HistoricoScalarWhereInput[]
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
+export type HistoricoCreateNestedManyWithoutCompanyInput = {
+  create?: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput> | Prisma.HistoricoCreateWithoutCompanyInput[] | Prisma.HistoricoUncheckedCreateWithoutCompanyInput[]
+  connectOrCreate?: Prisma.HistoricoCreateOrConnectWithoutCompanyInput | Prisma.HistoricoCreateOrConnectWithoutCompanyInput[]
+  createMany?: Prisma.HistoricoCreateManyCompanyInputEnvelope
+  connect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+}
+
+export type HistoricoUncheckedCreateNestedManyWithoutCompanyInput = {
+  create?: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput> | Prisma.HistoricoCreateWithoutCompanyInput[] | Prisma.HistoricoUncheckedCreateWithoutCompanyInput[]
+  connectOrCreate?: Prisma.HistoricoCreateOrConnectWithoutCompanyInput | Prisma.HistoricoCreateOrConnectWithoutCompanyInput[]
+  createMany?: Prisma.HistoricoCreateManyCompanyInputEnvelope
+  connect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+}
+
+export type HistoricoUpdateManyWithoutCompanyNestedInput = {
+  create?: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput> | Prisma.HistoricoCreateWithoutCompanyInput[] | Prisma.HistoricoUncheckedCreateWithoutCompanyInput[]
+  connectOrCreate?: Prisma.HistoricoCreateOrConnectWithoutCompanyInput | Prisma.HistoricoCreateOrConnectWithoutCompanyInput[]
+  upsert?: Prisma.HistoricoUpsertWithWhereUniqueWithoutCompanyInput | Prisma.HistoricoUpsertWithWhereUniqueWithoutCompanyInput[]
+  createMany?: Prisma.HistoricoCreateManyCompanyInputEnvelope
+  set?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  disconnect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  delete?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  connect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  update?: Prisma.HistoricoUpdateWithWhereUniqueWithoutCompanyInput | Prisma.HistoricoUpdateWithWhereUniqueWithoutCompanyInput[]
+  updateMany?: Prisma.HistoricoUpdateManyWithWhereWithoutCompanyInput | Prisma.HistoricoUpdateManyWithWhereWithoutCompanyInput[]
+  deleteMany?: Prisma.HistoricoScalarWhereInput | Prisma.HistoricoScalarWhereInput[]
+}
+
+export type HistoricoUncheckedUpdateManyWithoutCompanyNestedInput = {
+  create?: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput> | Prisma.HistoricoCreateWithoutCompanyInput[] | Prisma.HistoricoUncheckedCreateWithoutCompanyInput[]
+  connectOrCreate?: Prisma.HistoricoCreateOrConnectWithoutCompanyInput | Prisma.HistoricoCreateOrConnectWithoutCompanyInput[]
+  upsert?: Prisma.HistoricoUpsertWithWhereUniqueWithoutCompanyInput | Prisma.HistoricoUpsertWithWhereUniqueWithoutCompanyInput[]
+  createMany?: Prisma.HistoricoCreateManyCompanyInputEnvelope
+  set?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  disconnect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  delete?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  connect?: Prisma.HistoricoWhereUniqueInput | Prisma.HistoricoWhereUniqueInput[]
+  update?: Prisma.HistoricoUpdateWithWhereUniqueWithoutCompanyInput | Prisma.HistoricoUpdateWithWhereUniqueWithoutCompanyInput[]
+  updateMany?: Prisma.HistoricoUpdateManyWithWhereWithoutCompanyInput | Prisma.HistoricoUpdateManyWithWhereWithoutCompanyInput[]
+  deleteMany?: Prisma.HistoricoScalarWhereInput | Prisma.HistoricoScalarWhereInput[]
+}
+
+export type EnumOrderStatusFieldUpdateOperationsInput = {
+  set?: $Enums.OrderStatus
 }
 
 export type HistoricoCreateWithoutUserInput = {
@@ -481,6 +625,10 @@ export type HistoricoCreateWithoutUserInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  latitude?: number | null
+  longitude?: number | null
+  company?: Prisma.CompanyCreateNestedOneWithoutPedidosInput
 }
 
 export type HistoricoUncheckedCreateWithoutUserInput = {
@@ -491,6 +639,10 @@ export type HistoricoUncheckedCreateWithoutUserInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  companyId?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export type HistoricoCreateOrConnectWithoutUserInput = {
@@ -531,6 +683,64 @@ export type HistoricoScalarWhereInput = {
   veiculo?: Prisma.StringFilter<"Historico"> | string
   endereco?: Prisma.StringFilter<"Historico"> | string
   createdAt?: Prisma.DateTimeFilter<"Historico"> | Date | string
+  status?: Prisma.EnumOrderStatusFilter<"Historico"> | $Enums.OrderStatus
+  companyId?: Prisma.UuidNullableFilter<"Historico"> | string | null
+  latitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
+  longitude?: Prisma.FloatNullableFilter<"Historico"> | number | null
+}
+
+export type HistoricoCreateWithoutCompanyInput = {
+  id?: string
+  serviceTypeId: string
+  servico: string
+  preco: number
+  veiculo: string
+  endereco: string
+  createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  latitude?: number | null
+  longitude?: number | null
+  user?: Prisma.UserCreateNestedOneWithoutHistoricoInput
+}
+
+export type HistoricoUncheckedCreateWithoutCompanyInput = {
+  id?: string
+  userId?: string | null
+  serviceTypeId: string
+  servico: string
+  preco: number
+  veiculo: string
+  endereco: string
+  createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  latitude?: number | null
+  longitude?: number | null
+}
+
+export type HistoricoCreateOrConnectWithoutCompanyInput = {
+  where: Prisma.HistoricoWhereUniqueInput
+  create: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput>
+}
+
+export type HistoricoCreateManyCompanyInputEnvelope = {
+  data: Prisma.HistoricoCreateManyCompanyInput | Prisma.HistoricoCreateManyCompanyInput[]
+  skipDuplicates?: boolean
+}
+
+export type HistoricoUpsertWithWhereUniqueWithoutCompanyInput = {
+  where: Prisma.HistoricoWhereUniqueInput
+  update: Prisma.XOR<Prisma.HistoricoUpdateWithoutCompanyInput, Prisma.HistoricoUncheckedUpdateWithoutCompanyInput>
+  create: Prisma.XOR<Prisma.HistoricoCreateWithoutCompanyInput, Prisma.HistoricoUncheckedCreateWithoutCompanyInput>
+}
+
+export type HistoricoUpdateWithWhereUniqueWithoutCompanyInput = {
+  where: Prisma.HistoricoWhereUniqueInput
+  data: Prisma.XOR<Prisma.HistoricoUpdateWithoutCompanyInput, Prisma.HistoricoUncheckedUpdateWithoutCompanyInput>
+}
+
+export type HistoricoUpdateManyWithWhereWithoutCompanyInput = {
+  where: Prisma.HistoricoScalarWhereInput
+  data: Prisma.XOR<Prisma.HistoricoUpdateManyMutationInput, Prisma.HistoricoUncheckedUpdateManyWithoutCompanyInput>
 }
 
 export type HistoricoCreateManyUserInput = {
@@ -541,6 +751,10 @@ export type HistoricoCreateManyUserInput = {
   veiculo: string
   endereco: string
   createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  companyId?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export type HistoricoUpdateWithoutUserInput = {
@@ -551,6 +765,10 @@ export type HistoricoUpdateWithoutUserInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  company?: Prisma.CompanyUpdateOneWithoutPedidosNestedInput
 }
 
 export type HistoricoUncheckedUpdateWithoutUserInput = {
@@ -561,6 +779,10 @@ export type HistoricoUncheckedUpdateWithoutUserInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  companyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type HistoricoUncheckedUpdateManyWithoutUserInput = {
@@ -571,6 +793,66 @@ export type HistoricoUncheckedUpdateManyWithoutUserInput = {
   veiculo?: Prisma.StringFieldUpdateOperationsInput | string
   endereco?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  companyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+}
+
+export type HistoricoCreateManyCompanyInput = {
+  id?: string
+  userId?: string | null
+  serviceTypeId: string
+  servico: string
+  preco: number
+  veiculo: string
+  endereco: string
+  createdAt?: Date | string
+  status?: $Enums.OrderStatus
+  latitude?: number | null
+  longitude?: number | null
+}
+
+export type HistoricoUpdateWithoutCompanyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  servico?: Prisma.StringFieldUpdateOperationsInput | string
+  preco?: Prisma.IntFieldUpdateOperationsInput | number
+  veiculo?: Prisma.StringFieldUpdateOperationsInput | string
+  endereco?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  user?: Prisma.UserUpdateOneWithoutHistoricoNestedInput
+}
+
+export type HistoricoUncheckedUpdateWithoutCompanyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  servico?: Prisma.StringFieldUpdateOperationsInput | string
+  preco?: Prisma.IntFieldUpdateOperationsInput | number
+  veiculo?: Prisma.StringFieldUpdateOperationsInput | string
+  endereco?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+}
+
+export type HistoricoUncheckedUpdateManyWithoutCompanyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  servico?: Prisma.StringFieldUpdateOperationsInput | string
+  preco?: Prisma.IntFieldUpdateOperationsInput | number
+  veiculo?: Prisma.StringFieldUpdateOperationsInput | string
+  endereco?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 
@@ -584,7 +866,12 @@ export type HistoricoSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   veiculo?: boolean
   endereco?: boolean
   createdAt?: boolean
+  status?: boolean
+  companyId?: boolean
+  latitude?: boolean
+  longitude?: boolean
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }, ExtArgs["result"]["historico"]>
 
 export type HistoricoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -596,7 +883,12 @@ export type HistoricoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   veiculo?: boolean
   endereco?: boolean
   createdAt?: boolean
+  status?: boolean
+  companyId?: boolean
+  latitude?: boolean
+  longitude?: boolean
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }, ExtArgs["result"]["historico"]>
 
 export type HistoricoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -608,7 +900,12 @@ export type HistoricoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   veiculo?: boolean
   endereco?: boolean
   createdAt?: boolean
+  status?: boolean
+  companyId?: boolean
+  latitude?: boolean
+  longitude?: boolean
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }, ExtArgs["result"]["historico"]>
 
 export type HistoricoSelectScalar = {
@@ -620,23 +917,31 @@ export type HistoricoSelectScalar = {
   veiculo?: boolean
   endereco?: boolean
   createdAt?: boolean
+  status?: boolean
+  companyId?: boolean
+  latitude?: boolean
+  longitude?: boolean
 }
 
-export type HistoricoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "serviceTypeId" | "servico" | "preco" | "veiculo" | "endereco" | "createdAt", ExtArgs["result"]["historico"]>
+export type HistoricoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "serviceTypeId" | "servico" | "preco" | "veiculo" | "endereco" | "createdAt" | "status" | "companyId" | "latitude" | "longitude", ExtArgs["result"]["historico"]>
 export type HistoricoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }
 export type HistoricoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }
 export type HistoricoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Historico$userArgs<ExtArgs>
+  company?: boolean | Prisma.Historico$companyArgs<ExtArgs>
 }
 
 export type $HistoricoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Historico"
   objects: {
     user: Prisma.$UserPayload<ExtArgs> | null
+    company: Prisma.$CompanyPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -647,6 +952,10 @@ export type $HistoricoPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     veiculo: string
     endereco: string
     createdAt: Date
+    status: $Enums.OrderStatus
+    companyId: string | null
+    latitude: number | null
+    longitude: number | null
   }, ExtArgs["result"]["historico"]>
   composites: {}
 }
@@ -1042,6 +1351,7 @@ readonly fields: HistoricoFieldRefs;
 export interface Prisma__HistoricoClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.Historico$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Historico$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  company<T extends Prisma.Historico$companyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Historico$companyArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1079,6 +1389,10 @@ export interface HistoricoFieldRefs {
   readonly veiculo: Prisma.FieldRef<"Historico", 'String'>
   readonly endereco: Prisma.FieldRef<"Historico", 'String'>
   readonly createdAt: Prisma.FieldRef<"Historico", 'DateTime'>
+  readonly status: Prisma.FieldRef<"Historico", 'OrderStatus'>
+  readonly companyId: Prisma.FieldRef<"Historico", 'String'>
+  readonly latitude: Prisma.FieldRef<"Historico", 'Float'>
+  readonly longitude: Prisma.FieldRef<"Historico", 'Float'>
 }
     
 
@@ -1496,6 +1810,25 @@ export type Historico$userArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Historico.company
+ */
+export type Historico$companyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Company
+   */
+  select?: Prisma.CompanySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Company
+   */
+  omit?: Prisma.CompanyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyInclude<ExtArgs> | null
+  where?: Prisma.CompanyWhereInput
 }
 
 /**

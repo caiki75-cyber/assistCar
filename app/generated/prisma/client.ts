@@ -71,3 +71,8 @@ export type Worker = Prisma.WorkerModel
  * 
  */
 export type ServiceType = Prisma.ServiceTypeModel
+/**
+ * Model PushToken
+ * 
+ */
+export type PushToken = Prisma.PushTokenModel

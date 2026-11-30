@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react'
 import ConfirmModal from '@/components/confirm-modal'
 import LogoutButton from '@/components/logout-button'
+import { AvatarUpload, usePhotoUpload } from '@/components/photo-upload'
+import ProviderOrders, { useProviderPresence } from '@/components/provider-orders'
 import { isValidDocument, isValidPhone, maskDocument, maskMoney, maskPhone, onlyDigits } from '@/lib/masks'
 
-type Tab = 'empresa' | 'servicos'
+type Tab = 'pedidos' | 'empresa' | 'servicos'
 
 interface ProviderService {
   id: string
@@ -54,7 +56,9 @@ function Feedback({ type, children }: { type: 'error' | 'info'; children: React.
   )
 }
 
-export default function ProviderApp({ userName, onLogout }: {
+export default function ProviderApp({ userName, photo, onPhotoChange, onLogout }: {
+  photo?: string | null
+  onPhotoChange: (photo: string | null) => void
   userName: string
   onLogout: () => void
 }) {
@@ -62,29 +66,48 @@ export default function ProviderApp({ userName, onLogout }: {
   const [company, setCompany] = useState<Company | null>(null)
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
+  const presence = useProviderPresence()
+  const upload = usePhotoUpload(onPhotoChange)
+  // Permite fechar o aviso de foto até a próxima abertura da página
+  const [avisoFechado, setAvisoFechado] = useState(false)
 
   useEffect(() => {
     api<{ company: Company | null }>('/api/provider')
-      .then((json) => setCompany(json.company))
+      .then((json) => {
+        setCompany(json.company)
+        // Com a empresa já cadastrada, começa pelos pedidos
+        if (json.company) setTab('pedidos')
+      })
       .catch((e) => setErro(message(e)))
       .finally(() => setLoading(false))
   }, [])
 
   return (
     <section className="screen profile-screen">
+      {!photo && !avisoFechado && (
+        <div className="photo-notice" role="status">
+          <span aria-hidden="true">📷</span>
+          <p><strong>Adicione sua foto</strong><small>Complete seu perfil de provedor.</small></p>
+          <button type="button" className="photo-notice-action" onClick={upload.open} disabled={upload.busy}>{upload.busy ? 'Enviando…' : 'Adicionar'}</button>
+          <button type="button" className="photo-notice-close" aria-label="Fechar aviso" onClick={() => setAvisoFechado(true)}>×</button>
+        </div>
+      )}
+      {upload.input}
       <header className="app-header">
         <div className="brand"><span className="brand-mark">A</span><strong>Assist<span>Car</span></strong></div>
         <LogoutButton className="provider-logout" label="Sair" onLogout={onLogout} />
       </header>
 
       <div className="profile-heading">
-        <span className="profile-avatar">🔧</span>
+        <AvatarUpload photo={photo} fallback="🔧" upload={upload} />
         <div>
           <p className="eyebrow">Provedor de serviço</p>
           <h1>{company?.nome ?? userName}</h1>
           <p className="muted">{company ? 'Gerencie sua empresa e seus serviços' : 'Cadastre sua empresa para começar'}</p>
         </div>
       </div>
+
+      {upload.error && <Feedback type="error">{upload.error}</Feedback>}
 
       {loading ? (
         <div className="empty-state"><span>⏳</span><strong>Carregando…</strong></div>
@@ -99,11 +122,14 @@ export default function ProviderApp({ userName, onLogout }: {
           <p>Depois você poderá adicionar os serviços que ela oferece.</p>
           <button className="primary-button" type="button" onClick={() => setTab('empresa')}>Cadastrar empresa</button>
         </div>
+      ) : tab === 'pedidos' ? (
+        <ProviderOrders presence={presence} />
       ) : (
         <Services company={company} onChange={setCompany} />
       )}
 
       <nav className="bottom-nav">
+        <button className={tab === 'pedidos' ? 'active' : ''} onClick={() => setTab('pedidos')}>📍<span>Pedidos</span></button>
         <button className={tab === 'empresa' ? 'active' : ''} onClick={() => setTab('empresa')}>🏢<span>Empresa</span></button>
         <button className={tab === 'servicos' ? 'active' : ''} onClick={() => setTab('servicos')}>🛠️<span>Serviços</span></button>
       </nav>

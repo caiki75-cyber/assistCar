@@ -1,20 +1,16 @@
 'use client'
 
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
-import type { LatLng } from '@/components/tracking-map'
 import ProviderApp from '@/components/provider-app'
 import LogoutButton from '@/components/logout-button'
+import OrderHistory from '@/components/order-history'
+import OrderTracking from '@/components/order-tracking'
+import { AvatarUpload, usePhotoUpload } from '@/components/photo-upload'
+import { getPosition } from '@/lib/use-live-position'
 import { isValidPlate, isValidYear, maskPlate, maskYear } from '@/lib/masks'
 
-// Leaflet usa `window`, então o mapa só carrega no navegador
-const TrackingMap = dynamic(() => import('@/components/tracking-map'), {
-  ssr: false,
-  loading: () => <div className="empty-state compact-empty"><strong>Carregando mapa…</strong></div>,
-})
-
-type Screen = 'home' | 'profile'
+type Screen = 'home' | 'profile' | 'history'
 
 interface ServiceType {
   id: string
@@ -31,6 +27,7 @@ interface LoggedUser {
   name: string
   email: string
   phone: string
+  photo?: string | null
 }
 
 const formatPrice = (cents: number) =>
@@ -48,9 +45,16 @@ export default function Page() {
   // Serviço clicado na Home; quando definido, abre a tela de confirmação
   const [servicoSelecionado, setServicoSelecionado] = useState<ServiceType | null>(null)
 
-  const goHome = () => { setVeiculos(false); setServicoSelecionado(null); setScreen('home') }
-  const goProfile = () => { setVeiculos(false); setServicoSelecionado(null); setScreen('profile') }
-  const goVehicles = () => { setServicoSelecionado(null); setVeiculos(true) }
+  // Pedido sendo acompanhado no mapa
+  const [pedidoAberto, setPedidoAberto] = useState<string | null>(null)
+
+  // Fecha as telas sobrepostas antes de navegar
+  const fechar = () => { setVeiculos(false); setServicoSelecionado(null); setPedidoAberto(null) }
+  const goHome = () => { fechar(); setScreen('home') }
+  const goProfile = () => { fechar(); setScreen('profile') }
+  const goVehicles = () => { fechar(); setVeiculos(true) }
+  const goHistory = () => { fechar(); setScreen('history') }
+  const goTracking = (id: string) => { fechar(); setPedidoAberto(id) }
 
   // O usuário logado vem do servidor (cookie httpOnly). É consultado ao abrir
   // a página e quando a janela volta ao foco (ex.: logout feito em outra aba).
@@ -75,12 +79,14 @@ export default function Page() {
     return () => window.removeEventListener('focus', carregarUsuario)
   }, [])
 
+  const setFoto = (photo: string | null) => setUser((atual) => atual && { ...atual, photo })
+
   // Provedor de serviço tem uma interface completamente diferente
   if (!pronto || user?.role === 'WORKER') {
     return (
       <main className="app-shell">
         <div className="phone-frame">
-          {pronto && user && <ProviderApp userName={user.name} onLogout={() => setUser(null)} />}
+          {pronto && user && <ProviderApp userName={user.name} photo={user.photo} onPhotoChange={setFoto} onLogout={() => setUser(null)} />}
         </div>
         <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Área do provedor de serviço.</p></div>
       </main>
@@ -90,13 +96,17 @@ export default function Page() {
   return (
     <main className="app-shell">
       <div className="phone-frame">
-        {veiculos
-          ? <Vehicles lista={frota} setLista={setFrota} onHome={goHome} onProfile={goProfile} />
+        {pedidoAberto
+          ? <TrackingScreen orderId={pedidoAberto} onHome={goHome} onProfile={goProfile} onVehicles={goVehicles} onHistory={goHistory} />
+          : veiculos
+          ? <Vehicles lista={frota} setLista={setFrota} onHistory={goHistory} onHome={goHome} onProfile={goProfile} />
           : servicoSelecionado
-            ? <ConfirmOrder service={servicoSelecionado} frota={frota} onBack={() => setServicoSelecionado(null)} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
+            ? <ConfirmOrder service={servicoSelecionado} onCreated={goTracking} onHistory={goHistory} frota={frota} onBack={() => setServicoSelecionado(null)} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
             : screen === 'home'
-              ? <Home onProfile={goProfile} onVehicles={goVehicles} onSelectService={setServicoSelecionado} />
-              : <Profile user={user} onLogout={() => setUser(null)} onHome={goHome} onVehicles={goVehicles} />}
+              ? <Home onHistory={goHistory} onProfile={goProfile} onVehicles={goVehicles} onSelectService={setServicoSelecionado} />
+              : screen === 'history'
+                ? <History onTrack={goTracking} onHome={goHome} onProfile={goProfile} onVehicles={goVehicles} />
+                : <Profile user={user} onPhotoChange={setFoto} onLogout={() => setUser(null)} onHistory={goHistory} onHome={goHome} onVehicles={goVehicles} />}
       </div>
       <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Assistência veicular quando você mais precisa.</p></div>
     </main>
@@ -114,7 +124,7 @@ function Header({ back, onBack, onProfile }: { back?: boolean; onBack?: () => vo
   )
 }
 
-function Home({ onProfile, onVehicles, onSelectService }: { onProfile: () => void; onVehicles: () => void; onSelectService: (s: ServiceType) => void }) {
+function Home({ onProfile, onVehicles, onHistory, onSelectService }: { onHistory: () => void; onProfile: () => void; onVehicles: () => void; onSelectService: (s: ServiceType) => void }) {
   const [services, setServices] = useState<ServiceType[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -159,24 +169,32 @@ function Home({ onProfile, onVehicles, onSelectService }: { onProfile: () => voi
           ))}
         </div>
       )}
-      <Nav active="home" onProfile={onProfile} onHome={() => { }} onVehicles={onVehicles} />
+      <Nav active="home" onProfile={onProfile} onHome={() => { }} onVehicles={onVehicles} onHistory={onHistory} />
     </section>
   )
 }
 
-function Profile({ user, onLogout, onHome, onVehicles }: {
+function Profile({ user, onPhotoChange, onLogout, onHome, onVehicles, onHistory }: {
+  onPhotoChange: (photo: string | null) => void
+  onHistory: () => void
   user: LoggedUser | null
   onLogout: () => void
   onHome: () => void
   onVehicles: () => void
 }) {
+  const upload = usePhotoUpload(onPhotoChange)
+
   return (
     <section className="screen profile-screen">
       <Header back onBack={onHome} />
       <div className="profile-heading">
-        <span className="profile-avatar">♙</span>
+        {user
+          ? <AvatarUpload photo={user.photo} fallback="♙" upload={upload} />
+          : <span className="profile-avatar">♙</span>}
+        {upload.input}
         <div><p className="eyebrow">Minha conta</p><h1>{user?.name ?? 'Perfil'}</h1><p className="muted">{user?.email ?? 'Dados não carregados'}</p></div>
       </div>
+      {upload.error && <div className="login-feedback error"><span>✕</span><p>{upload.error}</p></div>}
       <div className="profile-card">
         <div className="profile-card-title"><span>♙</span><div><strong>Dados pessoais</strong><small>Informações da sua conta</small></div></div>
         {user ? (
@@ -198,7 +216,7 @@ function Profile({ user, onLogout, onHome, onVehicles }: {
       {user
         ? <LogoutButton className="logout-button" label="Sair da conta" onLogout={onLogout} />
         : <Link className="logout-button" href="/login">Entrar na conta</Link>}
-      <Nav active="profile" onHome={onHome} onProfile={() => { }} onVehicles={onVehicles} />
+      <Nav active="profile" onHome={onHome} onProfile={() => { }} onVehicles={onVehicles} onHistory={onHistory} />
     </section>
   )
 }
@@ -211,7 +229,8 @@ interface Vehicle {
   cor: string
 }
 
-function Vehicles({ lista, setLista, onHome, onProfile }: {
+function Vehicles({ lista, setLista, onHome, onProfile, onHistory }: {
+  onHistory: () => void
   lista: Vehicle[]
   setLista: React.Dispatch<React.SetStateAction<Vehicle[]>>
   onHome: () => void
@@ -276,12 +295,14 @@ function Vehicles({ lista, setLista, onHome, onProfile }: {
             <div key={i} className="empty-field">{v.marca} {v.modelo} · {v.ano} · {v.placa} · {v.cor}</div>
           ))}
       </div>
-      <Nav active="vehicles" onHome={onHome} onProfile={onProfile} onVehicles={() => { }} />
+      <Nav active="vehicles" onHome={onHome} onProfile={onProfile} onVehicles={() => { }} onHistory={onHistory} />
     </section>
   )
 }
 
-function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }: {
+function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile, onHistory, onCreated }: {
+  onCreated: (id: string) => void
+  onHistory: () => void
   service: ServiceType
   frota: Vehicle[]
   onBack: () => void
@@ -292,7 +313,6 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }:
   const vehicleLabel = (v: Vehicle) => `${v.marca} ${v.modelo} · ${v.placa}`
   const [veiculo, setVeiculo] = useState(frota[0] ? vehicleLabel(frota[0]) : '')
   const [endereco, setEndereco] = useState('')
-  const [solicitado, setSolicitado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [semSessao, setSemSessao] = useState(false)
@@ -308,10 +328,19 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }:
     setSemSessao(false)
     setEnviando(true)
     try {
+      // A localização é necessária para encontrar um profissional próximo
+      let posicao
+      try {
+        posicao = await getPosition()
+      } catch (err) {
+        setErro((err as Error).message)
+        return
+      }
+
       const res = await fetch('/api/historico', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceTypeId: service.id, veiculo, endereco: endereco.trim() }),
+        body: JSON.stringify({ serviceTypeId: service.id, veiculo, endereco: endereco.trim(), latitude: posicao.lat, longitude: posicao.lng }),
       })
 
       if (!res.ok) {
@@ -321,7 +350,7 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }:
         return
       }
 
-      setSolicitado(true)
+      onCreated((await res.json()).historico.id)
     } catch {
       setErro('Erro de conexão. Tente novamente.')
     } finally {
@@ -337,10 +366,7 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }:
         <div><p className="eyebrow">Confirmar pedido</p><h1>{service.name}</h1><p className="muted">{service.description}</p></div>
       </div>
 
-      {solicitado ? (
-        <Tracking service={service} endereco={endereco} onHome={onHome} />
-      ) : (
-        <form className="login-form" onSubmit={handleSubmit}>
+      <form className="login-form" onSubmit={handleSubmit}>
           <div className="profile-card">
             <div className="profile-card-title"><span>{service.icon}</span><div><strong>{service.name}</strong><small>A partir de {formatPrice(service.basePrice)}</small></div></div>
           </div>
@@ -365,101 +391,48 @@ function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }:
           {erro && <div className="login-feedback error"><span>✕</span><p>{erro} {semSessao && <Link href="/login">Entrar</Link>}</p></div>}
 
           <button className="primary-button login-button" type="submit" disabled={frota.length === 0 || enviando}>{enviando ? 'Enviando…' : `Solicitar ${service.name}`}</button>
-        </form>
-      )}
-      <Nav active="home" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} />
+      </form>
+      <Nav active="home" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} onHistory={onHistory} />
     </section>
   )
 }
 
-// Distância em metros entre dois pontos (fórmula de haversine)
-function distanceMeters(a: LatLng, b: LatLng) {
-  const R = 6371000
-  const rad = (d: number) => (d * Math.PI) / 180
-  const dLat = rad(b.lat - a.lat)
-  const dLng = rad(b.lng - a.lng)
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2
-  return 2 * R * Math.asin(Math.sqrt(h))
-}
-
-function Tracking({ service, endereco, onHome }: { service: ServiceType; endereco: string; onHome: () => void }) {
-  const [pos, setPos] = useState<LatLng | null>(null)
-  const [driver, setDriver] = useState<LatLng | null>(null)
-  const [erro, setErro] = useState<string | null>(null)
-
-  // Geolocalização real do usuário (atualiza enquanto ele se move)
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      setErro('Seu navegador não suporta geolocalização.')
-      return
-    }
-    const id = navigator.geolocation.watchPosition(
-      (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      (e) => setErro(e.code === e.PERMISSION_DENIED
-        ? 'Permita o acesso à localização para acompanhar o atendimento.'
-        : 'Não foi possível obter sua localização.'),
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
-    )
-    return () => navigator.geolocation.clearWatch(id)
-  }, [])
-
-  // SIMULAÇÃO: o motorista começa ~1,5 km de distância e se aproxima do usuário.
-  // Será substituído pela posição real enviada pelo backend (WebSocket/SSE).
-  const posKey = pos ? `${pos.lat},${pos.lng}` : null
-  useEffect(() => {
-    if (!pos) return
-    setDriver((d) => d ?? { lat: pos.lat + 0.01, lng: pos.lng + 0.006 })
-    const timer = setInterval(() => {
-      setDriver((d) => d && { lat: d.lat + (pos.lat - d.lat) * 0.04, lng: d.lng + (pos.lng - d.lng) * 0.04 })
-    }, 1000)
-    return () => clearInterval(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [posKey])
-
-  if (erro) {
-    return (
-      <div className="profile-card">
-        <div className="empty-state compact-empty"><strong>Localização indisponível</strong><p>{erro}</p></div>
-        <button className="primary-button" type="button" onClick={onHome}>Voltar ao início</button>
-      </div>
-    )
-  }
-
-  if (!pos || !driver) {
-    return (
-      <div className="profile-card">
-        <div className="empty-state compact-empty">
-          <span>⏳</span>
-          <strong>Obtendo sua localização…</strong>
-          <p>Aceite a permissão do navegador para continuar.</p>
-        </div>
-      </div>
-    )
-  }
-
-  const metros = distanceMeters(driver, pos)
-  const chegou = metros < 30
-  const minutos = Math.max(1, Math.round(metros / 500)) // ~30 km/h
-
+function TrackingScreen({ orderId, onHome, onProfile, onVehicles, onHistory }: {
+  orderId: string
+  onHome: () => void
+  onProfile: () => void
+  onVehicles: () => void
+  onHistory: () => void
+}) {
   return (
-    <div className="profile-card">
-      <TrackingMap user={pos} driver={driver} />
-      <div className="profile-data">
-        <p><strong>{chegou ? 'O profissional chegou!' : 'Profissional a caminho'}</strong><br />
-          <small>{service.name} · {endereco}</small></p>
-        {!chegou && <p><small>Distância</small><br /><strong>{metros >= 1000 ? `${(metros / 1000).toFixed(1)} km` : `${Math.round(metros)} m`} · ~{minutos} min</strong></p>}
-        <p><small>Posição do profissional simulada nesta versão.</small></p>
-      </div>
-      <button className="primary-button" type="button" onClick={onHome}>{chegou ? 'Concluir' : 'Cancelar pedido'}</button>
-    </div>
+    <section className="screen profile-screen">
+      <Header back onBack={onHistory} />
+      <div className="page-title"><p className="eyebrow">Seu pedido</p><h1>Acompanhamento</h1></div>
+      <OrderTracking orderId={orderId} onClose={onHome} />
+      <Nav active="history" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} onHistory={onHistory} />
+    </section>
   )
 }
 
-function Nav({ active, onHome, onProfile, onVehicles }: { active: Screen | 'vehicles'; onHome: () => void; onProfile: () => void; onVehicles: () => void }) {
+function History({ onHome, onProfile, onVehicles, onTrack }: { onTrack: (id: string) => void; onHome: () => void; onProfile: () => void; onVehicles: () => void }) {
+  return (
+    <section className="screen profile-screen">
+      <Header back onBack={onHome} />
+      <div className="profile-heading">
+        <span className="profile-avatar">◷</span>
+        <div><p className="eyebrow">Meus pedidos</p><h1>Histórico</h1><p className="muted">Serviços que você solicitou</p></div>
+      </div>
+      <OrderHistory onTrack={onTrack} />
+      <Nav active="history" onHome={onHome} onProfile={onProfile} onVehicles={onVehicles} onHistory={() => { }} />
+    </section>
+  )
+}
+
+function Nav({ active, onHome, onProfile, onVehicles, onHistory }: { onHistory: () => void; active: Screen | 'vehicles'; onHome: () => void; onProfile: () => void; onVehicles: () => void }) {
   return (
     <nav className="bottom-nav">
       <button className={active === 'home' ? 'active' : ''} onClick={onHome}>⌂<span>Início</span></button>
-      <button>◷<span>Histórico</span></button>
+      <button className={active === 'history' ? 'active' : ''} onClick={onHistory}>◷<span>Histórico</span></button>
       <button className={active === 'vehicles' ? 'active' : ''} onClick={onVehicles}>▣<span>Veículos</span></button>
       <button className={active === 'profile' ? 'active' : ''} onClick={onProfile}>♙<span>Perfil</span></button>
     </nav>

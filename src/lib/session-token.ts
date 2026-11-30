@@ -7,15 +7,22 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Duração da sessão: 7 dias. */
+/** Duração da sessão no navegador: 7 dias. */
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
+/** Duração do token do aplicativo: 30 dias. */
+export const APP_TOKEN_MAX_AGE = 60 * 60 * 24 * 30;
 
 function sign(payload: string, secret: string): Buffer {
   return createHmac("sha256", secret).update(payload).digest();
 }
 
-export function createToken(userId: string, secret: string, now = Date.now()): string {
-  const exp = Math.floor(now / 1000) + SESSION_MAX_AGE;
+export function createToken(
+  userId: string,
+  secret: string,
+  now = Date.now(),
+  maxAge = SESSION_MAX_AGE
+): string {
+  const exp = Math.floor(now / 1000) + maxAge;
   const payload = Buffer.from(JSON.stringify({ userId, exp })).toString("base64url");
   return `${payload}.${sign(payload, secret).toString("base64url")}`;
 }

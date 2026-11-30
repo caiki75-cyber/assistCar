@@ -7,7 +7,7 @@
 
 import * as UserService from "@/src/modules/users/user.service";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
-import { createSession } from "@/src/lib/session";
+import { createAppToken, createSession } from "@/src/lib/session";
 
 // ---------------------------------------------------------------------------
 // POST /api/auth/login — Autenticar usuário
@@ -35,7 +35,12 @@ export async function POST(request: Request): Promise<Response> {
     // Autenticar
     const user = await UserService.authenticateUser(email, password);
 
-    // Cria o cookie de sessão (httpOnly)
+    // Aplicativo: devolve o token no corpo, sem cookie
+    if ((body as { client?: unknown }).client === "app") {
+      return successResponse({ user, token: createAppToken(user.id) });
+    }
+
+    // Site: cria o cookie de sessão (httpOnly), sem expor o token ao JavaScript
     await createSession(user.id);
 
     return successResponse({ user });

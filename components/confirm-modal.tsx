@@ -8,7 +8,10 @@ import { useEffect, useRef } from 'react'
  *
  * Renderize somente quando precisar exibir.
  */
-export default function ConfirmModal({ title, message, confirmLabel, loading, error, onConfirm, onCancel }: {
+export default function ConfirmModal({ title, message, confirmLabel, icon = '🗑️', cancelLabel = 'Cancelar', loadingLabel = 'Removendo…', loading, error, onConfirm, onCancel }: {
+  icon?: string
+  cancelLabel?: string
+  loadingLabel?: string
   title: string
   message: React.ReactNode
   confirmLabel: string
@@ -41,15 +44,15 @@ export default function ConfirmModal({ title, message, confirmLabel, loading, er
       }}
     >
       <div className="confirm-modal-body">
-        <span className="confirm-modal-icon" aria-hidden="true">🗑️</span>
+        <span className="confirm-modal-icon" aria-hidden="true">{icon}</span>
         <h2 id="confirm-modal-title">{title}</h2>
         <p>{message}</p>
         {error && <p className="confirm-modal-error" role="alert">{error}</p>}
         <div className="confirm-modal-actions">
           {/* Cancelar vem primeiro para receber o foco inicial */}
-          <button type="button" className="confirm-modal-cancel" onClick={onCancel} disabled={loading}>Cancelar</button>
+          <button type="button" className="confirm-modal-cancel" onClick={onCancel} disabled={loading}>{cancelLabel}</button>
           <button type="button" className="confirm-modal-confirm" onClick={onConfirm} disabled={loading}>
-            {loading ? 'Removendo…' : confirmLabel}
+            {loading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>

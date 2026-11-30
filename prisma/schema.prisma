@@ -13,6 +13,13 @@ enum Role {
   ADMIN
 }
 
+enum OrderStatus {
+  PENDENTE
+  ACEITO
+  CONCLUIDO
+  CANCELADO
+}
+
 model User {
   id              String   @id @default(uuid()) @db.Uuid
   name            String
@@ -22,30 +29,39 @@ model User {
   role            Role     @default(USER)
   // Dados básicos do veículo: { marca, modelo, ano, placa, cor }
   cadastroVeiculo Json?    @map("cadastro_veiculo")
+  // Foto de perfil: JPEG 256x256 em data URL
+  photo           String?
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  worker    Worker?
-  historico Historico[]
-  company   Company?
+  worker     Worker?
+  historico  Historico[]
+  company    Company?
+  pushTokens PushToken[]
 
   @@map("users")
 }
 
 // Empresa do provedor de serviço
 model Company {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @unique @map("user_id") @db.Uuid
-  nome      String
-  documento String
-  telefone  String
-  endereco  String
-  descricao String   @default("")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @unique @map("user_id") @db.Uuid
+  nome       String
+  documento  String
+  telefone   String
+  endereco   String
+  descricao  String    @default("")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  // Presença e posição do provedor, apagadas ao ficar offline
+  online     Boolean   @default(false)
+  latitude   Float?
+  longitude  Float?
+  locationAt DateTime? @map("location_at")
 
   user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   services ProviderService[]
+  pedidos  Historico[]
 
   @@map("companies")
 }
@@ -68,18 +84,26 @@ model ProviderService {
 
 // Histórico de pedidos de assistência
 model Historico {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String?  @map("user_id") @db.Uuid
-  serviceTypeId String   @map("service_type_id") @db.Uuid
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String?     @map("user_id") @db.Uuid
+  serviceTypeId String      @map("service_type_id") @db.Uuid
   servico       String
   preco         Int
   veiculo       String
   endereco      String
-  createdAt     DateTime @default(now()) @map("created_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  status        OrderStatus @default(PENDENTE)
+  companyId     String?     @map("company_id") @db.Uuid
+  // Posição do cliente, apagada quando o pedido é encerrado
+  latitude      Float?
+  longitude     Float?
 
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([companyId])
+  @@index([status])
   @@map("historico")
 }
 
@@ -105,4 +129,19 @@ model ServiceType {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("service_types")
+}
+
+// Aparelhos que recebem notificações push
+model PushToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
 }

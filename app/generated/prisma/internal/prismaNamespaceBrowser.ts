@@ -56,7 +56,8 @@ export const ModelName = {
   ProviderService: 'ProviderService',
   Historico: 'Historico',
   Worker: 'Worker',
-  ServiceType: 'ServiceType'
+  ServiceType: 'ServiceType',
+  PushToken: 'PushToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -83,6 +84,7 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   role: 'role',
   cadastroVeiculo: 'cadastroVeiculo',
+  photo: 'photo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -99,7 +101,11 @@ export const CompanyScalarFieldEnum = {
   endereco: 'endereco',
   descricao: 'descricao',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  online: 'online',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  locationAt: 'locationAt'
 } as const
 
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
@@ -126,7 +132,11 @@ export const HistoricoScalarFieldEnum = {
   preco: 'preco',
   veiculo: 'veiculo',
   endereco: 'endereco',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  status: 'status',
+  companyId: 'companyId',
+  latitude: 'latitude',
+  longitude: 'longitude'
 } as const
 
 export type HistoricoScalarFieldEnum = (typeof HistoricoScalarFieldEnum)[keyof typeof HistoricoScalarFieldEnum]
@@ -154,6 +164,18 @@ export const ServiceTypeScalarFieldEnum = {
 } as const
 
 export type ServiceTypeScalarFieldEnum = (typeof ServiceTypeScalarFieldEnum)[keyof typeof ServiceTypeScalarFieldEnum]
+
+
+export const PushTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  platform: 'platform',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushTokenScalarFieldEnum = (typeof PushTokenScalarFieldEnum)[keyof typeof PushTokenScalarFieldEnum]
 
 
 export const SortOrder = {

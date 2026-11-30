@@ -1,23 +1,22 @@
 /**
- * Route Handler — DELETE /api/provider/services/[id]?userId= (remover serviço).
+ * Route Handler — DELETE /api/provider/services/[id] (remover serviço).
  */
 
 import type { NextRequest } from "next/server";
 import { prisma } from "@/src/lib/prisma";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
-import { findProvider, isUUID, text } from "@/src/modules/provider/provider";
+import { isUUID, requireProvider } from "@/src/modules/provider/provider";
 
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   try {
-    const { id } = await params;
-    const userId = text(request.nextUrl.searchParams.get("userId"));
+    const auth = await requireProvider();
+    if (auth instanceof Response) return auth;
+    const { userId } = auth;
 
-    if (!(await findProvider(userId))) {
-      return errorResponse("NOT_A_PROVIDER", "Conta de provedor não encontrada.", 403);
-    }
+    const { id } = await params;
     if (!isUUID(id)) {
       return errorResponse("INVALID_ID", "ID inválido.", 400);
     }

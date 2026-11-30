@@ -7,6 +7,7 @@
 
 import * as UserService from "@/src/modules/users/user.service";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
+import { createSession } from "@/src/lib/session";
 
 // ---------------------------------------------------------------------------
 // POST /api/auth/login — Autenticar usuário
@@ -33,6 +34,9 @@ export async function POST(request: Request): Promise<Response> {
 
     // Autenticar
     const user = await UserService.authenticateUser(email, password);
+
+    // Cria o cookie de sessão (httpOnly)
+    await createSession(user.id);
 
     return successResponse({ user });
   } catch (error) {

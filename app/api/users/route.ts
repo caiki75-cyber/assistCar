@@ -1,5 +1,6 @@
 /**
  * Route Handler — POST /api/users (criar) e GET /api/users (listar).
+ * Restrito a ADMIN. O cadastro público é feito em /api/auth/register.
  *
  * O controller não contém regras de negócio.
  * Apenas valida entrada via DTO, chama o service e retorna resposta HTTP.
@@ -8,6 +9,14 @@
 import { validateCreateUserDTO } from "@/src/modules/users/user.dto";
 import * as UserService from "@/src/modules/users/user.service";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
+import { forbidden, getSessionUser, unauthorized } from "@/src/lib/session";
+
+// Resposta de erro caso quem chama não seja administrador
+async function denyNonAdmin(): Promise<Response | null> {
+  const user = await getSessionUser();
+  if (!user) return unauthorized();
+  return user.role === "ADMIN" ? null : forbidden();
+}
 
 // ---------------------------------------------------------------------------
 // POST /api/users — Cadastrar usuário
@@ -15,6 +24,9 @@ import { errorResponse, successResponse } from "@/src/lib/api-response";
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    const denied = await denyNonAdmin();
+    if (denied) return denied;
+
     const body = await request.json();
 
     // Validar DTO
@@ -52,6 +64,9 @@ export async function POST(request: Request): Promise<Response> {
 
 export async function GET(request: Request): Promise<Response> {
   try {
+    const denied = await denyNonAdmin();
+    if (denied) return denied;
+
     const { searchParams } = new URL(request.url);
     const page = Number(searchParams.get("page")) || 1;
     const limit = Number(searchParams.get("limit")) || 20;

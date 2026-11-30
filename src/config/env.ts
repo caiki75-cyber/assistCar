@@ -25,9 +25,8 @@ export const env = {
 /**
  * Chave secreta lida de process.env, usada para assinar o cookie.
  *
- * Ainda não é obrigatória na inicialização, pois nenhum cookie é criado.
- * Quando a sessão for implementada, valide-a no momento do uso (nunca na
- * importação, para não quebrar o build do Docker, que não tem os segredos).
+ * Não é exigida na importação, para não quebrar o build do Docker, que não
+ * tem os segredos. A validação acontece no uso (`src/lib/session.ts`).
  */
 export const secure = process.env.COOKIE_SECRET;
 

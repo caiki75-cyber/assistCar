@@ -2,12 +2,14 @@
  * Route Handler — GET, PATCH, DELETE /api/users/[id].
  *
  * Operações sobre um usuário específico, identificado por UUID.
+ * Permitidas somente ao próprio usuário ou a um ADMIN.
  */
 
 import type { NextRequest } from "next/server";
 import { validateUpdateUserDTO } from "@/src/modules/users/user.dto";
 import * as UserService from "@/src/modules/users/user.service";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
+import { forbidden, getSessionUser, unauthorized } from "@/src/lib/session";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -19,6 +21,13 @@ function isValidUUID(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     value
   );
+}
+
+// Resposta de erro caso quem chama não seja o próprio usuário nem administrador
+async function denyAccess(id: string): Promise<Response | null> {
+  const user = await getSessionUser();
+  if (!user) return unauthorized();
+  return user.id === id || user.role === "ADMIN" ? null : forbidden();
 }
 
 // ---------------------------------------------------------------------------
@@ -35,6 +44,9 @@ export async function GET(
     if (!isValidUUID(id)) {
       return errorResponse("INVALID_ID", "ID inválido.", 400);
     }
+
+    const denied = await denyAccess(id);
+    if (denied) return denied;
 
     const user = await UserService.getUserById(id);
     return successResponse(user);
@@ -62,6 +74,9 @@ export async function PATCH(
     if (!isValidUUID(id)) {
       return errorResponse("INVALID_ID", "ID inválido.", 400);
     }
+
+    const denied = await denyAccess(id);
+    if (denied) return denied;
 
     const body = await req.json();
 
@@ -104,6 +119,9 @@ export async function DELETE(
     if (!isValidUUID(id)) {
       return errorResponse("INVALID_ID", "ID inválido.", 400);
     }
+
+    const denied = await denyAccess(id);
+    if (denied) return denied;
 
     const user = await UserService.deleteUser(id);
     return successResponse(user);

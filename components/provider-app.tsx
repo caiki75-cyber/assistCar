@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import ConfirmModal from '@/components/confirm-modal'
+import LogoutButton from '@/components/logout-button'
 import { isValidDocument, isValidPhone, maskDocument, maskMoney, maskPhone, onlyDigits } from '@/lib/masks'
 
 type Tab = 'empresa' | 'servicos'
@@ -54,8 +54,7 @@ function Feedback({ type, children }: { type: 'error' | 'info'; children: React.
   )
 }
 
-export default function ProviderApp({ userId, userName, onLogout }: {
-  userId: string
+export default function ProviderApp({ userName, onLogout }: {
   userName: string
   onLogout: () => void
 }) {
@@ -65,17 +64,17 @@ export default function ProviderApp({ userId, userName, onLogout }: {
   const [erro, setErro] = useState('')
 
   useEffect(() => {
-    api<{ company: Company | null }>(`/api/provider?userId=${userId}`)
+    api<{ company: Company | null }>('/api/provider')
       .then((json) => setCompany(json.company))
       .catch((e) => setErro(message(e)))
       .finally(() => setLoading(false))
-  }, [userId])
+  }, [])
 
   return (
     <section className="screen profile-screen">
       <header className="app-header">
         <div className="brand"><span className="brand-mark">A</span><strong>Assist<span>Car</span></strong></div>
-        <Link className="provider-logout" href="/login" onClick={onLogout}>Sair</Link>
+        <LogoutButton className="provider-logout" label="Sair" onLogout={onLogout} />
       </header>
 
       <div className="profile-heading">
@@ -92,7 +91,7 @@ export default function ProviderApp({ userId, userName, onLogout }: {
       ) : erro ? (
         <Feedback type="error">{erro}</Feedback>
       ) : tab === 'empresa' ? (
-        <CompanyForm userId={userId} company={company} onSaved={setCompany} />
+        <CompanyForm company={company} onSaved={setCompany} />
       ) : !company ? (
         <div className="empty-state">
           <span>🏢</span>
@@ -101,7 +100,7 @@ export default function ProviderApp({ userId, userName, onLogout }: {
           <button className="primary-button" type="button" onClick={() => setTab('empresa')}>Cadastrar empresa</button>
         </div>
       ) : (
-        <Services userId={userId} company={company} onChange={setCompany} />
+        <Services company={company} onChange={setCompany} />
       )}
 
       <nav className="bottom-nav">
@@ -112,8 +111,7 @@ export default function ProviderApp({ userId, userName, onLogout }: {
   )
 }
 
-function CompanyForm({ userId, company, onSaved }: {
-  userId: string
+function CompanyForm({ company, onSaved }: {
   company: Company | null
   onSaved: (c: Company) => void
 }) {
@@ -140,7 +138,7 @@ function CompanyForm({ userId, company, onSaved }: {
     try {
       const json = await api<{ company: Company }>('/api/provider', {
         method: 'PUT',
-        body: JSON.stringify({ userId, nome, documento, telefone, endereco, descricao }),
+        body: JSON.stringify({ nome, documento, telefone, endereco, descricao }),
       })
       onSaved(json.company)
       setFeedback({ type: 'info', text: 'Empresa salva com sucesso!' })
@@ -177,8 +175,7 @@ function CompanyForm({ userId, company, onSaved }: {
   )
 }
 
-function Services({ userId, company, onChange }: {
-  userId: string
+function Services({ company, onChange }: {
   company: Company
   onChange: (c: Company) => void
 }) {
@@ -235,7 +232,7 @@ function Services({ userId, company, onChange }: {
     try {
       const json = await api<{ service: ProviderService }>('/api/provider/services', {
         method: 'POST',
-        body: JSON.stringify({ userId, nome, icone, descricao, preco: centavos }),
+        body: JSON.stringify({ nome, icone, descricao, preco: centavos }),
       })
       onChange({ ...company, services: [...company.services, json.service] })
       fechar()
@@ -257,7 +254,7 @@ function Services({ userId, company, onChange }: {
     setErroRemocao('')
     setRemovendo(true)
     try {
-      await api(`/api/provider/services/${id}?userId=${userId}`, { method: 'DELETE' })
+      await api(`/api/provider/services/${id}`, { method: 'DELETE' })
       onChange({ ...company, services: company.services.filter((s) => s.id !== id) })
       setParaRemover(null)
     } catch (err) {

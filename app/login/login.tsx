@@ -77,8 +77,7 @@ export default function Login() {
       const json = await res.json()
 
       if (res.ok) {
-        // Login com sucesso — guardar usuário logado e redirecionar para home
-        localStorage.setItem('assistcar:user', JSON.stringify(json.user))
+        // Login com sucesso — o servidor já criou o cookie de sessão
         router.push('/')
         return
       }

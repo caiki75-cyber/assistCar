@@ -4,16 +4,15 @@
 
 import { prisma } from "@/src/lib/prisma";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
-import { findProvider, text } from "@/src/modules/provider/provider";
+import { requireProvider, text } from "@/src/modules/provider/provider";
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body = await request.json().catch(() => null);
+    const auth = await requireProvider();
+    if (auth instanceof Response) return auth;
+    const { userId } = auth;
 
-    const userId = text(body?.userId);
-    if (!(await findProvider(userId))) {
-      return errorResponse("NOT_A_PROVIDER", "Conta de provedor não encontrada.", 403);
-    }
+    const body = await request.json().catch(() => null);
 
     const nome = text(body?.nome);
     const icone = text(body?.icone) || "🛠️";

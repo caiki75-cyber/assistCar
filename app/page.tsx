@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
 import type { LatLng } from '@/components/tracking-map'
 import ProviderApp from '@/components/provider-app'
+import LogoutButton from '@/components/logout-button'
 import { isValidPlate, isValidYear, maskPlate, maskYear } from '@/lib/masks'
 
 // Leaflet usa `window`, então o mapa só carrega no navegador
@@ -32,19 +33,8 @@ interface LoggedUser {
   phone: string
 }
 
-const USER_KEY = 'assistcar:user'
-
 const formatPrice = (cents: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
-
-function readStoredUser(): LoggedUser | null {
-  try {
-    const raw = localStorage.getItem(USER_KEY)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
 
 export default function Page() {
   const [screen, setScreen] = useState<Screen>('home')
@@ -62,30 +52,35 @@ export default function Page() {
   const goProfile = () => { setVeiculos(false); setServicoSelecionado(null); setScreen('profile') }
   const goVehicles = () => { setServicoSelecionado(null); setVeiculos(true) }
 
-  // Carrega o usuário logado e acompanha mudanças feitas em outras abas
+  // O usuário logado vem do servidor (cookie httpOnly). É consultado ao abrir
+  // a página e quando a janela volta ao foco (ex.: logout feito em outra aba).
   useEffect(() => {
-    setUser(readStoredUser())
-    setPronto(true)
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === USER_KEY) setUser(readStoredUser())
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+    // Remove os dados que a versão anterior guardava no navegador
+    localStorage.removeItem('assistcar:user')
 
-  // Sempre que o estado mudar, o localStorage acompanha
-  function updateUser(next: LoggedUser | null) {
-    setUser(next)
-    if (next) localStorage.setItem(USER_KEY, JSON.stringify(next))
-    else localStorage.removeItem(USER_KEY)
-  }
+    async function carregarUsuario() {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' })
+        if (res.ok) setUser((await res.json()).user)
+        else if (res.status === 401) setUser(null)
+      } catch {
+        // Falha de rede: mantém o estado atual
+      } finally {
+        setPronto(true)
+      }
+    }
+
+    carregarUsuario()
+    window.addEventListener('focus', carregarUsuario)
+    return () => window.removeEventListener('focus', carregarUsuario)
+  }, [])
 
   // Provedor de serviço tem uma interface completamente diferente
   if (!pronto || user?.role === 'WORKER') {
     return (
       <main className="app-shell">
         <div className="phone-frame">
-          {pronto && user?.id && <ProviderApp userId={user.id} userName={user.name} onLogout={() => updateUser(null)} />}
+          {pronto && user && <ProviderApp userName={user.name} onLogout={() => setUser(null)} />}
         </div>
         <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Área do provedor de serviço.</p></div>
       </main>
@@ -98,10 +93,10 @@ export default function Page() {
         {veiculos
           ? <Vehicles lista={frota} setLista={setFrota} onHome={goHome} onProfile={goProfile} />
           : servicoSelecionado
-            ? <ConfirmOrder service={servicoSelecionado} userId={user?.id} frota={frota} onBack={() => setServicoSelecionado(null)} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
+            ? <ConfirmOrder service={servicoSelecionado} frota={frota} onBack={() => setServicoSelecionado(null)} onVehicles={goVehicles} onHome={goHome} onProfile={goProfile} />
             : screen === 'home'
               ? <Home onProfile={goProfile} onVehicles={goVehicles} onSelectService={setServicoSelecionado} />
-              : <Profile user={user} setUser={updateUser} onHome={goHome} onVehicles={goVehicles} />}
+              : <Profile user={user} onLogout={() => setUser(null)} onHome={goHome} onVehicles={goVehicles} />}
       </div>
       <div className="desktop-note"><span className="brand-mark small">A</span><strong>Assist<span>Car</span></strong><p>Assistência veicular quando você mais precisa.</p></div>
     </main>
@@ -169,9 +164,9 @@ function Home({ onProfile, onVehicles, onSelectService }: { onProfile: () => voi
   )
 }
 
-function Profile({ user, setUser, onHome, onVehicles }: {
+function Profile({ user, onLogout, onHome, onVehicles }: {
   user: LoggedUser | null
-  setUser: (u: LoggedUser | null) => void
+  onLogout: () => void
   onHome: () => void
   onVehicles: () => void
 }) {
@@ -200,7 +195,9 @@ function Profile({ user, setUser, onHome, onVehicles }: {
         <button><span>▤</span><strong>Formas de pagamento</strong><b>›</b></button>
         <button><span>?</span><strong>Ajuda e suporte</strong><b>›</b></button>
       </div>
-      <Link className="logout-button" href="/login" onClick={() => setUser(null)}>Sair da conta</Link>
+      {user
+        ? <LogoutButton className="logout-button" label="Sair da conta" onLogout={onLogout} />
+        : <Link className="logout-button" href="/login">Entrar na conta</Link>}
       <Nav active="profile" onHome={onHome} onProfile={() => { }} onVehicles={onVehicles} />
     </section>
   )
@@ -284,9 +281,8 @@ function Vehicles({ lista, setLista, onHome, onProfile }: {
   )
 }
 
-function ConfirmOrder({ service, userId, frota, onBack, onVehicles, onHome, onProfile }: {
+function ConfirmOrder({ service, frota, onBack, onVehicles, onHome, onProfile }: {
   service: ServiceType
-  userId?: string
   frota: Vehicle[]
   onBack: () => void
   onVehicles: () => void
@@ -299,6 +295,7 @@ function ConfirmOrder({ service, userId, frota, onBack, onVehicles, onHome, onPr
   const [solicitado, setSolicitado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
+  const [semSessao, setSemSessao] = useState(false)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -308,15 +305,17 @@ function ConfirmOrder({ service, userId, frota, onBack, onVehicles, onHome, onPr
     }
 
     setErro('')
+    setSemSessao(false)
     setEnviando(true)
     try {
       const res = await fetch('/api/historico', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceTypeId: service.id, veiculo, endereco: endereco.trim(), userId }),
+        body: JSON.stringify({ serviceTypeId: service.id, veiculo, endereco: endereco.trim() }),
       })
 
       if (!res.ok) {
+        setSemSessao(res.status === 401)
         const json = await res.json().catch(() => null)
         setErro(json?.error?.message ?? 'Não foi possível registrar o pedido.')
         return
@@ -363,7 +362,7 @@ function ConfirmOrder({ service, userId, frota, onBack, onVehicles, onHome, onPr
           <label htmlFor="endereco">Endereço / localização</label>
           <input id="endereco" name="endereco" type="text" placeholder="Rua, número, bairro" required value={endereco} onChange={(e) => setEndereco(e.target.value)} />
 
-          {erro && <div className="login-feedback error"><span>✕</span><p>{erro}</p></div>}
+          {erro && <div className="login-feedback error"><span>✕</span><p>{erro} {semSessao && <Link href="/login">Entrar</Link>}</p></div>}
 
           <button className="primary-button login-button" type="submit" disabled={frota.length === 0 || enviando}>{enviando ? 'Enviando…' : `Solicitar ${service.name}`}</button>
         </form>

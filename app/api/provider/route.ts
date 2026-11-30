@@ -4,17 +4,15 @@
 
 import { prisma } from "@/src/lib/prisma";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
-import { findProvider, text } from "@/src/modules/provider/provider";
+import { requireProvider, text } from "@/src/modules/provider/provider";
 import { cleanDocument, isValidDocument, isValidPhone } from "@/lib/masks";
 
-const forbidden = () =>
-  errorResponse("NOT_A_PROVIDER", "Conta de provedor não encontrada.", 403);
-
-// GET /api/provider?userId= — Empresa e serviços do provedor
-export async function GET(request: Request): Promise<Response> {
+// GET /api/provider — Empresa e serviços do provedor logado
+export async function GET(): Promise<Response> {
   try {
-    const userId = text(new URL(request.url).searchParams.get("userId"));
-    if (!(await findProvider(userId))) return forbidden();
+    const auth = await requireProvider();
+    if (auth instanceof Response) return auth;
+    const { userId } = auth;
 
     const company = await prisma.company.findUnique({
       where: { userId },
@@ -31,10 +29,11 @@ export async function GET(request: Request): Promise<Response> {
 // PUT /api/provider — Cadastrar ou atualizar a empresa
 export async function PUT(request: Request): Promise<Response> {
   try {
-    const body = await request.json().catch(() => null);
+    const auth = await requireProvider();
+    if (auth instanceof Response) return auth;
+    const { userId } = auth;
 
-    const userId = text(body?.userId);
-    if (!(await findProvider(userId))) return forbidden();
+    const body = await request.json().catch(() => null);
 
     const data = {
       nome: text(body?.nome),

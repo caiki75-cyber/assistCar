@@ -6,6 +6,7 @@
 
 import { prisma } from "@/src/lib/prisma";
 import { errorResponse, successResponse } from "@/src/lib/api-response";
+import { getSessionUser, unauthorized } from "@/src/lib/session";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,12 +16,14 @@ function text(value: unknown): string {
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    const user = await getSessionUser();
+    if (!user) return unauthorized();
+
     const body = await request.json().catch(() => null);
 
     const serviceTypeId = text(body?.serviceTypeId);
     const veiculo = text(body?.veiculo);
     const endereco = text(body?.endereco);
-    const userId = text(body?.userId);
 
     if (!UUID.test(serviceTypeId)) {
       return errorResponse("VALIDATION_ERROR", "Serviço inválido.", 400);
@@ -37,14 +40,9 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse("SERVICE_NOT_FOUND", "Serviço não disponível.", 404);
     }
 
-    // Vincula ao usuário somente se ele existir
-    const user = UUID.test(userId)
-      ? await prisma.user.findUnique({ where: { id: userId }, select: { id: true } })
-      : null;
-
     const registrar = await prisma.historico.create({
       data: {
-        userId: user?.id ?? null,
+        userId: user.id,
         serviceTypeId: service.id,
         servico: service.name,
         preco: service.basePrice,

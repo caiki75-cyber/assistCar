@@ -1,11 +1,8 @@
 /**
  * Utilitários compartilhados pelas rotas do provedor de serviço.
- *
- * ATENÇÃO: ainda não há sessão no servidor, então o `userId` vem do cliente.
- * Quando o cookie de sessão existir, o ID deve ser lido dele.
  */
 
-import { prisma } from "@/src/lib/prisma";
+import { forbidden, getSessionUser, unauthorized } from "@/src/lib/session";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -17,11 +14,13 @@ export function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** Retorna o usuário somente se ele existir e for provedor de serviço. */
-export async function findProvider(userId: string) {
-  if (!isUUID(userId)) return null;
-  return prisma.user.findFirst({
-    where: { id: userId, role: "WORKER" },
-    select: { id: true },
-  });
+/**
+ * ID do provedor logado, ou a resposta de erro a devolver
+ * (401 sem sessão, 403 se a conta não for de provedor).
+ */
+export async function requireProvider(): Promise<{ userId: string } | Response> {
+  const user = await getSessionUser();
+  if (!user) return unauthorized();
+  if (user.role !== "WORKER") return forbidden();
+  return { userId: user.id };
 }
